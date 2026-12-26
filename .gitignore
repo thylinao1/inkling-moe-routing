@@ -15,3 +15,6 @@ data/raw/*.parquet
 data/s3_cache/
 *.safetensors
 .DS_Store
+
+data/raw/part1/*.npz
+data/raw/part2/*.npz

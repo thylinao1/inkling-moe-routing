@@ -161,12 +161,13 @@ def main() -> None:
 
     vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
     gpu_util = 0.96 if vram_gb < 40 else min(args.gpu_mem_util, max(0.36, 30.0 / vram_gb))
+    max_len = min(args.max_model_len, 512) if vram_gb < 40 else args.max_model_len
     model = sync_model(
         load_model(
             MODEL_ID,
             backend="vllm",
             enforce_eager=True,
-            max_model_len=args.max_model_len,
+            max_model_len=max_len,
             gpu_memory_utilization=gpu_util,
         )
     )

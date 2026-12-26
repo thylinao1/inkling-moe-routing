@@ -538,6 +538,64 @@ def analyze_part1(part1_dir: Path, s3_dir: Path) -> dict:
         }
         jev_corrs["by_block_pos"] = by_block_pos
 
+    # 5.5 Mechanistic gate_bias analysis (verified selection score = sigmoid(router_logits) + gate.bias)
+    gate_bias_analysis = {}
+    rc_path = part1_dir.parent / "part0" / "router_controller_weights.npz"
+    if rc_path.exists():
+        rc = np.load(rc_path)
+        gb_all = np.stack([rc[f"gate_bias_L{l}"].astype(np.float64) for l in range(24)], axis=0)  # [24, 128]
+        # Correlate gate_bias against Pass-1 share, Pass-3 share, and pass_js_spec across all 1,536 core experts
+        gb_core = gb_all[CORE_START:CORE_END]  # [12, 128]
+        p1_share = pspec["norm_dist"][:, :, 0]
+        p3_share = pspec["norm_dist"][:, :, 2]
+        r_gb_p1, p_gb_p1 = stats.spearmanr(gb_core.ravel(), p1_share.ravel())
+        r_gb_p3, p_gb_p3 = stats.spearmanr(gb_core.ravel(), p3_share.ravel())
+        r_gb_js, p_gb_js = stats.spearmanr(gb_core.ravel(), pspec["js_spec"].ravel())
+        # Across all 48*128=6,144 expert-visits, correlate physical layer gate_bias with activation rate
+        gb_48 = np.stack([gb_all[visit_metadata(v)["physical_layer"]] for v in range(NUM_VISITS)], axis=0)
+        rates_48 = visit_expert_top8.astype(np.float64) / float(total_tokens)
+        r_gb_rate, p_gb_rate = stats.spearmanr(gb_48.ravel(), rates_48.ravel())
+        # Spotlight S3 Pass-1-dormant experts & extreme negative-bias experts
+        spotlights = []
+        for phys_l, exp_id, tag in (
+            (17, 1, "s3_p1_dormant"),
+            (17, 24, "s3_p1_p2_dormant"),
+            (17, 125, "s3_p1_p2_dormant"),
+            (13, 114, "s3_p1_dormant_min_bias_L13"),
+            (16, 18, "extreme_neg_bias_L16"),
+            (16, 4, "extreme_neg_bias_L16"),
+            (17, 6, "extreme_neg_bias_L17"),
+            (17, 89, "extreme_neg_bias_L17"),
+            (22, 123, "extreme_neg_bias_L22_coda"),
+        ):
+            if CORE_START <= phys_l < CORE_END:
+                vs = [phys_l, phys_l + 12, phys_l + 24]
+                cnts = [int(visit_expert_top8[v, exp_id]) for v in vs]
+                rts = [round(float(visit_expert_top8[v, exp_id] / total_tokens), 6) for v in vs]
+            else:
+                v_coda = phys_l + 24
+                vs = [v_coda]
+                cnts = [int(visit_expert_top8[v_coda, exp_id])]
+                rts = [round(float(visit_expert_top8[v_coda, exp_id] / total_tokens), 6)]
+            spotlights.append(
+                {
+                    "physical_layer": phys_l,
+                    "expert": exp_id,
+                    "tag": tag,
+                    "gate_bias": round(float(gb_all[phys_l, exp_id]), 4),
+                    "visits": vs,
+                    "top8_counts": cnts,
+                    "top8_rates": rts,
+                }
+            )
+        gate_bias_analysis = {
+            "core_1536_spearman_bias_vs_p1_share": [float(r_gb_p1), float(p_gb_p1)],
+            "core_1536_spearman_bias_vs_p3_share": [float(r_gb_p3), float(p_gb_p3)],
+            "core_1536_spearman_bias_vs_pass_js_spec": [float(r_gb_js), float(p_gb_js)],
+            "all_6144_spearman_bias_vs_activation_rate": [float(r_gb_rate), float(p_gb_rate)],
+            "spotlights": spotlights,
+        }
+
     return {
         "meta": meta,
         "total_tokens": total_tokens,
@@ -549,6 +607,7 @@ def analyze_part1(part1_dir: Path, s3_dir: Path) -> dict:
         "pass_specialization": pass_spec_summary,
         "polysemy": polysemy_summary,
         "jev_correlations": jev_corrs,
+        "gate_bias_analysis": gate_bias_analysis,
         "s3_pass_semantic_drift": s3_drift,
         "_domain_spec_by_visit": domain_spec_by_visit,
         "_visit_expert_top8": visit_expert_top8,
@@ -850,6 +909,7 @@ def export_webapp_bundle(
         "by_domain_stratum": p1["by_domain_stratum"],
         "pass_specialization": p1["pass_specialization"],
         "jev_score_correlations": p1["jev_correlations"],
+        "gate_bias_analysis": p1.get("gate_bias_analysis", {}),
         "s3_pass_semantic_drift": p1["s3_pass_semantic_drift"],
     }
 
@@ -872,7 +932,9 @@ def export_webapp_bundle(
                     "tokens": rec["tokens"][:T_keep],
                     "token_classes": rec["token_classes"][:T_keep],
                     "expert_indices": [v_arr[:T_keep] for v_arr in rec["expert_indices"]],
-                    "expert_weights": [[round(float(w), 2) for w in row] for row in rec["expert_weights"][0][:1]] if False else [[ [round(float(w), 2) for w in tok] for tok in v_arr[:T_keep] ] for v_arr in rec["expert_weights"]],
+                    "expert_weights": [
+                        [[round(float(w), 2) for w in tok] for tok in v_arr[:T_keep]] for v_arr in rec["expert_weights"]
+                    ],
                     "entropy_sigmoid": [[round(float(x), 3) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
                     "core_jaccard_p1_p2": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
                     "core_jaccard_p2_p3": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],

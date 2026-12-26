@@ -237,8 +237,8 @@ def fig3_block_boundary_vs_jev(summary: dict, out_path: Path) -> None:
     ax.set_xlim(-0.5, 47.5)
     ax2 = ax.twinx()
     ax2.spines["top"].set_visible(False)
-    l2 = ax2.plot(visits, margin, marker="^", markersize=3.2, color=C_TEAL, linewidth=1.8, linestyle="--", label="Top-8 vs. Top-9 Logit Margin")
-    ax2.set_ylabel("Logit Margin (score units)", color=C_TEAL, fontsize=10)
+    l2 = ax2.plot(visits, margin, marker="^", markersize=3.2, color=C_TEAL, linewidth=1.8, linestyle="--", label="Top-8 vs. Top-9 Score Margin (sigmoid+bias)")
+    ax2.set_ylabel("Selection Score Margin (sigmoid+bias)", color=C_TEAL, fontsize=9.5)
     r_m = corrs.get("top8_vs_top9_margin_mean", {}).get("spearman_r_all48", float("nan"))
     ax.set_title(f"B. 48-Visit jev_score vs. Routing Margin (ρ = {r_m:+.2f})", fontsize=11, fontweight="bold")
     lines = l1 + l2
@@ -270,8 +270,8 @@ def fig3_block_boundary_vs_jev(summary: dict, out_path: Path) -> None:
         ax.set_xticklabels(["Pos 0\n(Block Start)", "Pos 1", "Pos 2", "Pos 3", "Pos 4\n(Penult.)", "Pos 5\n(Full Attn)"], fontsize=8.5)
         ax2 = ax.twinx()
         ax2.spines["top"].set_visible(False)
-        ax2.plot(pos_x, m_c, marker="D", color=C_TEAL, linewidth=2.2, label="Top-8 vs. Top-9 Margin")
-        ax2.set_ylabel("Mean Logit Margin", color=C_TEAL, fontsize=9.5)
+        ax2.plot(pos_x, m_c, marker="D", color=C_TEAL, linewidth=2.2, label="Top-8 vs. Top-9 Score Margin")
+        ax2.set_ylabel("Mean Score Margin (sigmoid+bias)", color=C_TEAL, fontsize=9.5)
         ax.set_title("D. 6-Layer Block-Boundary Sawtooth (Looped Core)", fontsize=11, fontweight="bold")
 
     fig.tight_layout()
