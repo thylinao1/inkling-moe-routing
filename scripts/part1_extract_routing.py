@@ -53,6 +53,7 @@ from inkling_moe.metrics import (
     cosine_sim_rows,
     jsd_nats,
     shannon_entropy_nats,
+    sigmoid_f64,
     sigmoid_probs_f64,
     softmax_probs_f64,
     topk_jaccard_rows,
@@ -323,9 +324,9 @@ def main() -> None:
             h_top8 = shannon_entropy_nats(ew_norm)
             top1_share = np.max(ew_norm, axis=-1)
 
-            # Top-8 vs Top-9 margin on selection score (router_logits + b_gate)
+            # Top-8 vs Top-9 margin on exact Part-0-verified selection score: sigmoid(router_logits) + b_gate
             phys_l, _ = visit_to_layer_pass(v)
-            sel_scores = rl + b_gate_f64[phys_l][None, :]
+            sel_scores = sigmoid_f64(rl) + b_gate_f64[phys_l][None, :]
             part = np.partition(sel_scores, N_EXPERTS - TOP_K - 1, axis=-1)
             top8_min = np.min(part[:, N_EXPERTS - TOP_K :], axis=-1)
             top9_val = part[:, N_EXPERTS - TOP_K - 1]
@@ -440,7 +441,7 @@ def main() -> None:
                 # Counterfactual: removing the msg_proj component (alpha_tok * msg_proj) from rl_dst
                 # How many newly-entered experts (in dst but not src) drop out of top-8 when msg_proj is removed?
                 rl_no_msg = rl_all[v_dst] - alpha_tok[:, None] * msg_proj
-                ei_no_msg = np.argsort(-(rl_no_msg + b_gate_f64[phys_l][None, :]), axis=-1)[:, :TOP_K]
+                ei_no_msg = np.argsort(-(sigmoid_f64(rl_no_msg) + b_gate_f64[phys_l][None, :]), axis=-1)[:, :TOP_K]
                 M_no = np.zeros((T, N_EXPERTS), dtype=np.bool_)
                 M_no[np.arange(T)[:, None], ei_no_msg] = True
                 entered = (Mb.astype(bool)) & (~Ma.astype(bool))

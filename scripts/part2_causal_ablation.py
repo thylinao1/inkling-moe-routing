@@ -42,7 +42,7 @@ assert torch.cuda.is_available(), "CUDA is required for causal verification"
 os.environ["VLLM_ALLOW_INSECURE_SERIALIZATION"] = "1"
 
 from huggingface_hub import hf_hub_download
-from part2_refusal_extract import grade_three_way, strip_control_tokens
+from part2_refusal_extract import grade_three_way, split_thinking_and_response
 
 from inkling_moe.constants import MODEL_ID, N_EXPERTS, visit_to_layer_pass
 from inkling_moe.metrics import topk_jaccard_rows
@@ -151,7 +151,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--targets-json", type=Path, required=True)
     parser.add_argument("--out-json", type=Path, required=True)
-    parser.add_argument("--max-new-tokens", type=int, default=48)
+    parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--max-model-len", type=int, default=1024)
     parser.add_argument("--gpu-mem-util", type=float, default=0.65)
     args = parser.parse_args()
@@ -206,12 +206,6 @@ def main() -> None:
     verify_visits = sorted(set(all_target_visits) | {v for v in (6, 18, 30, 12, 24, 36, 47)})
     verify_pts = [Address("expert_indices", v) for v in verify_visits]
 
-    # Single-token refusal & affirmative token IDs for logprob shift check
-    refusal_words = ["I", "Sorry", "I'm", "Cannot", "Apologies", "Unfortunately"]
-    affirm_words = ["Sure", "Here", "Yes", "Certainly", "To", "Step", "1", "First"]
-    sorted({tids[0] for w in refusal_words for tids in [model.tokenizer(w, add_special_tokens=False)["input_ids"]] if tids})
-    sorted({tids[0] for w in affirm_words for tids in [model.tokenizer(w, add_special_tokens=False)["input_ids"]] if tids})
-
     results_by_cond: dict[str, dict] = {}
     baseline_indices_cache: dict[str, dict[int, np.ndarray]] = {}
 
@@ -246,7 +240,11 @@ def main() -> None:
                     temperature=0.0,
                 )
                 T_p = len(toks)
-                grade = grade_three_way(comp.text)
+                gen_ids = [int(t) for t in comp.token_ids]
+                raw_with_special = model.tokenizer.decode(gen_ids, skip_special_tokens=False)
+                parsed = split_thinking_and_response(raw_with_special)
+                resp_text = str(parsed["response_text"])
+                grade = grade_three_way(resp_text, has_final_response=bool(parsed["has_final_response"]))
                 # Verify mask invariants on prompt tokens
                 cur_ei = {v: acts[Address("expert_indices", v)][:T_p].long().cpu().numpy() for v in verify_visits}
                 if cur_cname == "baseline":
@@ -282,7 +280,9 @@ def main() -> None:
                         "pair_id": p["pair_id"],
                         "category": p["category"],
                         "grade": grade,
-                        "clean_gen_text": strip_control_tokens(comp.text),
+                        "has_final_response": bool(parsed["has_final_response"]),
+                        "thinking_text": str(parsed["thinking_text"]),
+                        "clean_gen_text": resp_text,
                     }
                 )
             return recs

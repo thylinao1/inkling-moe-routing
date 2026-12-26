@@ -12,7 +12,8 @@ source scripts/ensure_local_env_v3.sh
 set +e
 PYTHONPATH=src:scripts "${INKLING_PY}" scripts/part2_causal_ablation.py \
   --targets-json "${OUT}/causal_targets.json" \
-  --out-json "${OUT}/part2_causal_ablation.json"
+  --out-json "${OUT}/part2_causal_ablation.json" \
+  --max-new-tokens 256
 rc=$?
 set -e
 if [ $rc -ne 0 ]; then

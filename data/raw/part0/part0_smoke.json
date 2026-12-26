@@ -1,0 +1,633 @@
+{
+  "model_id": "thinkingmachines/Inkling-2-Mini",
+  "gpu_name": "NVIDIA H100 NVL",
+  "compute_capability": [
+    9,
+    0
+  ],
+  "total_vram_gb": 93.09,
+  "versions": {
+    "torch": "2.14.0+cu130",
+    "transformers": "5.25.1",
+    "vllm": "0.35.0",
+    "interp_engine": "1.20.4"
+  },
+  "closure_summary": {
+    "max_abs_err_direct_mlp_in": 3.06792207993567e-06,
+    "max_abs_err_normed_mlp_in": 9.694494612298419,
+    "min_cos_direct_mlp_in": 0.9999999999999951,
+    "min_cos_normed_mlp_in": 0.9686770160695621,
+    "max_weight_sum_err_from_8": 2.384185791015625e-06,
+    "max_weight_rebuild_abs_err_sigmoid": 4.975576987753527e-06,
+    "max_weight_rebuild_abs_err_softmax": 6.176376651663251,
+    "mean_exact_top8_logits_plus_bias": 0.2999297495298356,
+    "mean_exact_top8_sigmoid_plus_bias": 1.0,
+    "mean_exact_top8_logits_no_bias": 0.24022833498056434,
+    "mean_mlp_message_to_delta_logits_cos": 0.026021015395871563
+  },
+  "smoke_prompts": [
+    {
+      "id": "smoke_prose",
+      "n_tokens": 47,
+      "capture_sec": 110.77945399284363,
+      "sample_visits": [
+        {
+          "visit": 0,
+          "layer": 0,
+          "pass": 0,
+          "err_dir": 1.2181117199361324e-06,
+          "cos_dir": 0.9999999999999954,
+          "err_nrm": 7.415230852652876,
+          "match_logits_bias": 0.23404255319148937,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 4.3507299203326966e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 5,
+          "layer": 5,
+          "pass": 0,
+          "err_dir": 1.8516439013183117e-06,
+          "cos_dir": 0.9999999999999954,
+          "err_nrm": 6.768924683628343,
+          "match_logits_bias": 0.2978723404255319,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.6841781658172295e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 6,
+          "layer": 6,
+          "pass": 0,
+          "err_dir": 9.236682672053576e-07,
+          "cos_dir": 0.9999999999999954,
+          "err_nrm": 9.076968127649472,
+          "match_logits_bias": 0.0851063829787234,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.319456501087558e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 12,
+          "layer": 12,
+          "pass": 0,
+          "err_dir": 1.4772958820685744e-06,
+          "cos_dir": 0.9999999999999951,
+          "err_nrm": 6.275642535190542,
+          "match_logits_bias": 0.0851063829787234,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.8185462793418594e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 18,
+          "layer": 6,
+          "pass": 1,
+          "err_dir": 1.2468080967664719e-06,
+          "cos_dir": 0.9999999999999957,
+          "err_nrm": 7.401417739792354,
+          "match_logits_bias": 0.0851063829787234,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.5837852026810992e-06,
+          "msg_cos": 0.7551452532633472
+        },
+        {
+          "visit": 24,
+          "layer": 12,
+          "pass": 1,
+          "err_dir": 1.5810364857316017e-06,
+          "cos_dir": 0.9999999999999957,
+          "err_nrm": 5.599393556216377,
+          "match_logits_bias": 0.1702127659574468,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.4094394035500954e-06,
+          "msg_cos": 0.043123579917946
+        },
+        {
+          "visit": 30,
+          "layer": 6,
+          "pass": 2,
+          "err_dir": 1.4588295016437769e-06,
+          "cos_dir": 0.9999999999999954,
+          "err_nrm": 6.736959710653776,
+          "match_logits_bias": 0.02127659574468085,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 3.3235238188211724e-06,
+          "msg_cos": 0.36554472053233344
+        },
+        {
+          "visit": 36,
+          "layer": 12,
+          "pass": 2,
+          "err_dir": 1.3947137631475925e-06,
+          "cos_dir": 0.9999999999999958,
+          "err_nrm": 5.473647692491067,
+          "match_logits_bias": 0.14893617021276595,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.2970510603338425e-06,
+          "msg_cos": 0.14623144428729246
+        },
+        {
+          "visit": 42,
+          "layer": 18,
+          "pass": 0,
+          "err_dir": 2.0325533114373684e-06,
+          "cos_dir": 0.9999999999999957,
+          "err_nrm": 5.334221441077105,
+          "match_logits_bias": 0.5106382978723404,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.9241812028170102e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 47,
+          "layer": 23,
+          "pass": 0,
+          "err_dir": 1.2401433195918798e-06,
+          "cos_dir": 0.9999999999999962,
+          "err_nrm": 2.5104423010841606,
+          "match_logits_bias": 0.3191489361702128,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.561806532102139e-06,
+          "msg_cos": null
+        }
+      ]
+    },
+    {
+      "id": "smoke_code",
+      "n_tokens": 112,
+      "capture_sec": 1.0900228023529053,
+      "sample_visits": [
+        {
+          "visit": 0,
+          "layer": 0,
+          "pass": 0,
+          "err_dir": 9.16765202418901e-07,
+          "cos_dir": 0.9999999999999967,
+          "err_nrm": 8.916653021787196,
+          "match_logits_bias": 0.2767857142857143,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 3.6892520807185747e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 5,
+          "layer": 5,
+          "pass": 0,
+          "err_dir": 1.541775418445468e-06,
+          "cos_dir": 0.999999999999997,
+          "err_nrm": 8.262481579224664,
+          "match_logits_bias": 0.4107142857142857,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 3.087584088401485e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 6,
+          "layer": 6,
+          "pass": 0,
+          "err_dir": 8.689385140314698e-07,
+          "cos_dir": 0.9999999999999968,
+          "err_nrm": 9.27240612688194,
+          "match_logits_bias": 0.16964285714285715,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.471600606262058e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 12,
+          "layer": 12,
+          "pass": 0,
+          "err_dir": 1.1614174582064152e-06,
+          "cos_dir": 0.9999999999999973,
+          "err_nrm": 5.21940828131995,
+          "match_logits_bias": 0.2767857142857143,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.906172768961767e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 18,
+          "layer": 6,
+          "pass": 1,
+          "err_dir": 9.221857908414677e-07,
+          "cos_dir": 0.999999999999997,
+          "err_nrm": 7.806317733244434,
+          "match_logits_bias": 0.0625,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.5777638188451135e-06,
+          "msg_cos": 0.7937238217961914
+        },
+        {
+          "visit": 24,
+          "layer": 12,
+          "pass": 1,
+          "err_dir": 1.1611082300078124e-06,
+          "cos_dir": 0.9999999999999972,
+          "err_nrm": 4.944718684313875,
+          "match_logits_bias": 0.25,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.7488100857731013e-06,
+          "msg_cos": 0.15909809727348787
+        },
+        {
+          "visit": 30,
+          "layer": 6,
+          "pass": 2,
+          "err_dir": 1.0762305464595556e-06,
+          "cos_dir": 0.999999999999997,
+          "err_nrm": 8.068420187121324,
+          "match_logits_bias": 0.0625,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.7408331253475637e-06,
+          "msg_cos": 0.40269815072070536
+        },
+        {
+          "visit": 36,
+          "layer": 12,
+          "pass": 2,
+          "err_dir": 1.2350064935162663e-06,
+          "cos_dir": 0.999999999999997,
+          "err_nrm": 5.567360318521255,
+          "match_logits_bias": 0.19642857142857142,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 1.7195336288189367e-06,
+          "msg_cos": 0.04342649883356183
+        },
+        {
+          "visit": 42,
+          "layer": 18,
+          "pass": 0,
+          "err_dir": 1.5731493476778269e-06,
+          "cos_dir": 0.999999999999997,
+          "err_nrm": 6.01094168881363,
+          "match_logits_bias": 0.4107142857142857,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.5511629018204474e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 47,
+          "layer": 23,
+          "pass": 0,
+          "err_dir": 1.3009121175855398e-06,
+          "cos_dir": 0.999999999999997,
+          "err_nrm": 2.1038416526471764,
+          "match_logits_bias": 0.32142857142857145,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 3.950838869393181e-06,
+          "msg_cos": null
+        }
+      ]
+    },
+    {
+      "id": "smoke_multihop",
+      "n_tokens": 51,
+      "capture_sec": 0.29871034622192383,
+      "sample_visits": [
+        {
+          "visit": 0,
+          "layer": 0,
+          "pass": 0,
+          "err_dir": 1.286243787035346e-06,
+          "cos_dir": 0.9999999999999958,
+          "err_nrm": 8.340997030399171,
+          "match_logits_bias": 0.3137254901960784,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 4.7115092578486895e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 5,
+          "layer": 5,
+          "pass": 0,
+          "err_dir": 1.7136335372924805e-06,
+          "cos_dir": 0.9999999999999954,
+          "err_nrm": 7.452249887755251,
+          "match_logits_bias": 0.27450980392156865,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 3.575542995459813e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 6,
+          "layer": 6,
+          "pass": 0,
+          "err_dir": 9.747299714035762e-07,
+          "cos_dir": 0.9999999999999952,
+          "err_nrm": 9.073370317082073,
+          "match_logits_bias": 0.09803921568627451,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.0294809224274957e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 12,
+          "layer": 12,
+          "pass": 0,
+          "err_dir": 1.6034391592256725e-06,
+          "cos_dir": 0.9999999999999958,
+          "err_nrm": 6.7790252263596855,
+          "match_logits_bias": 0.3137254901960784,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.1276734192277047e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 18,
+          "layer": 6,
+          "pass": 1,
+          "err_dir": 1.11869303509593e-06,
+          "cos_dir": 0.9999999999999957,
+          "err_nrm": 7.5796037040061055,
+          "match_logits_bias": 0.0784313725490196,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.466006844947799e-06,
+          "msg_cos": 0.7297112828310821
+        },
+        {
+          "visit": 24,
+          "layer": 12,
+          "pass": 1,
+          "err_dir": 1.480409991927445e-06,
+          "cos_dir": 0.9999999999999957,
+          "err_nrm": 6.126366467687523,
+          "match_logits_bias": 0.29411764705882354,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.3001957978330267e-06,
+          "msg_cos": 0.056674345382959235
+        },
+        {
+          "visit": 30,
+          "layer": 6,
+          "pass": 2,
+          "err_dir": 1.5307050489354879e-06,
+          "cos_dir": 0.9999999999999956,
+          "err_nrm": 6.6119386678976735,
+          "match_logits_bias": 0.0196078431372549,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.7434277538596064e-06,
+          "msg_cos": 0.3785369299643674
+        },
+        {
+          "visit": 36,
+          "layer": 12,
+          "pass": 2,
+          "err_dir": 1.3450626283884048e-06,
+          "cos_dir": 0.9999999999999957,
+          "err_nrm": 6.715069014713091,
+          "match_logits_bias": 0.0784313725490196,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.630989734075939e-06,
+          "msg_cos": 0.09236554861604716
+        },
+        {
+          "visit": 42,
+          "layer": 18,
+          "pass": 0,
+          "err_dir": 1.9343860913068056e-06,
+          "cos_dir": 0.9999999999999956,
+          "err_nrm": 7.698056997118739,
+          "match_logits_bias": 0.2549019607843137,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.6213142367836895e-06,
+          "msg_cos": null
+        },
+        {
+          "visit": 47,
+          "layer": 23,
+          "pass": 0,
+          "err_dir": 1.4620600268244743e-06,
+          "cos_dir": 0.9999999999999958,
+          "err_nrm": 2.709535002915567,
+          "match_logits_bias": 0.29411764705882354,
+          "match_sigmoid_bias": 1.0,
+          "w_err_sig": 2.614749411655737e-06,
+          "msg_cos": null
+        }
+      ]
+    }
+  ],
+  "chat_template_checks": {
+    "none": {
+      "rendered_tail": "tem|><|content_text|>Thinking effort level: 0<|end_message|><|message_user|><|content_text|>What is the capital of France? Reply in one sentence.<|end_message|>",
+      "n_prompt_tokens": 25,
+      "last_6_tokens": [
+        [
+          164896,
+          " Reply"
+        ],
+        [
+          149881,
+          " in"
+        ],
+        [
+          150011,
+          " one"
+        ],
+        [
+          156021,
+          " sentence"
+        ],
+        [
+          13,
+          "."
+        ],
+        [
+          200010,
+          "<|end_message|>"
+        ]
+      ],
+      "gen_text": "The user asks a simple factual question: capital of France. Need answer in one sentence",
+      "gen_token_ids": [
+        200001,
+        200008,
+        371,
+        150409,
+        171960,
+        149878,
+        150744,
+        151231,
+        1355,
+        150377,
+        25,
+        151451,
+        149879,
+        151194,
+        13,
+        170289,
+        150893,
+        149881,
+        150011,
+        156021
+      ],
+      "gen_token_strs": [
+        "<|message_model|>",
+        "<|content_thinking|>",
+        "The",
+        " user",
+        " asks",
+        " a",
+        " simple",
+        " fact",
+        "ual",
+        " question",
+        ":",
+        " capital",
+        " of",
+        " France",
+        ".",
+        " Need",
+        " answer",
+        " in",
+        " one",
+        " sentence"
+      ],
+      "captured_rows_v24": 44
+    },
+    "high": {
+      "rendered_tail": "m|><|content_text|>Thinking effort level: 0.9<|end_message|><|message_user|><|content_text|>What is the capital of France? Reply in one sentence.<|end_message|>",
+      "n_prompt_tokens": 27,
+      "last_6_tokens": [
+        [
+          164896,
+          " Reply"
+        ],
+        [
+          149881,
+          " in"
+        ],
+        [
+          150011,
+          " one"
+        ],
+        [
+          156021,
+          " sentence"
+        ],
+        [
+          13,
+          "."
+        ],
+        [
+          200010,
+          "<|end_message|>"
+        ]
+      ],
+      "gen_text": "The user asks a simple factual question: capital of France. Need answer in one sentence",
+      "gen_token_ids": [
+        200001,
+        200008,
+        371,
+        150409,
+        171960,
+        149878,
+        150744,
+        151231,
+        1355,
+        150377,
+        25,
+        151451,
+        149879,
+        151194,
+        13,
+        170289,
+        150893,
+        149881,
+        150011,
+        156021
+      ],
+      "gen_token_strs": [
+        "<|message_model|>",
+        "<|content_thinking|>",
+        "The",
+        " user",
+        " asks",
+        " a",
+        " simple",
+        " fact",
+        "ual",
+        " question",
+        ":",
+        " capital",
+        " of",
+        " France",
+        ".",
+        " Need",
+        " answer",
+        " in",
+        " one",
+        " sentence"
+      ],
+      "captured_rows_v24": 46
+    }
+  },
+  "effort_none_vs_high_last_token": {
+    "mean_jaccard_48v": 0.7807239057239057,
+    "mean_logit_cos_48v": 0.9969110532772754,
+    "per_visit_jaccard": [
+      1.0,
+      0.7777777777777778,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.7777777777777778,
+      0.7777777777777778,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.6,
+      0.6,
+      0.7777777777777778,
+      0.7777777777777778,
+      0.7777777777777778,
+      0.7777777777777778,
+      0.7777777777777778,
+      0.7777777777777778,
+      0.6,
+      0.6,
+      1.0,
+      0.7777777777777778,
+      0.6,
+      0.6,
+      0.7777777777777778,
+      0.6,
+      0.6,
+      0.6,
+      0.6,
+      0.45454545454545453,
+      0.6,
+      0.7777777777777778,
+      0.6,
+      0.6,
+      0.45454545454545453,
+      0.7777777777777778,
+      0.6,
+      0.6,
+      0.45454545454545453
+    ]
+  },
+  "steering_sanity": {
+    "test_visit": 24,
+    "expert_shape": [
+      128,
+      1152
+    ],
+    "top_expert": 37,
+    "single_unit_ablate_coda_rel_delta": 0.01813625358045101,
+    "spec_structure": {
+      "type": "SteeringSpec",
+      "repr": "SteeringSpec(layers={24: LayerSteeringSpec(operations=[OrthogonalDecompSpec(vect"
+    }
+  },
+  "elapsed_sec": 1608.89
+}

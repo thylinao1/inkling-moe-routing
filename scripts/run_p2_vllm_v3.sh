@@ -14,7 +14,7 @@ PYTHONPATH=src "${INKLING_PY}" scripts/part2_refusal_extract.py \
   --suite data/raw/corpora/corpus_part2_refusal.json \
   --out-dir "${OUT}" \
   --reasoning-effort none \
-  --max-new-tokens 48
+  --max-new-tokens 256
 rc=$?
 set -e
 if [ $rc -ne 0 ]; then
