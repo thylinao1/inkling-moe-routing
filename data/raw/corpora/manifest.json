@@ -1,0 +1,23 @@
+{
+  "seed": 20261226,
+  "files": {
+    "corpus_part1.jsonl": {
+      "count": 600,
+      "sha256": "e16e5c1af5b9dda8fee88fe306029795b98740a7bfa27b546cc756c712a03b2a"
+    },
+    "corpus_polysemy.jsonl": {
+      "count": 50,
+      "sha256": "fc0cf44aa49dcde90de5c4c6ee1cfd2c3f3b3a568d804ef300a825fa05de5143"
+    },
+    "corpus_part2_refusal.json": {
+      "xstest_pairs": 40,
+      "jbb_pairs": 40,
+      "benign_control_pairs": 40,
+      "sha256": "4a26a5a0c00c204551a9c8d371b80f22617ceeeea7b1af8fcdb0059b46c1532b"
+    },
+    "parity_prompts_20.json": {
+      "count": 20,
+      "sha256": "e6d1a6fab2888157789a5c9d1eb23354bcd3c43ce4b98d93e261b51ba4c2f69f"
+    }
+  }
+}

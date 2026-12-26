@@ -1,0 +1,17 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Large raw tensors & caches (keep compact JSON bundles & summaries tracked)
+data/raw/*.npz
+data/raw/*.pt
+data/raw/*.npy
+data/raw/*.parquet
+data/s3_cache/
+*.safetensors
+.DS_Store
