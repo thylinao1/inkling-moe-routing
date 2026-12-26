@@ -397,7 +397,7 @@ def main() -> None:
                 flush=True,
             )
 
-    # Compute Pass 1 -> 2 -> 3 semantic drift for physical layers 6, 11, 12, 17 if centroids exist
+    # Compute Pass 1 -> 2 -> 3 semantic drift strictly over active (non-zero-norm) experts
     drift_out: dict[str, dict] = {}
     for phys in (6, 11, 12, 17):
         v1, v2, v3 = phys, phys + 12, phys + 24
@@ -405,22 +405,31 @@ def main() -> None:
             c1 = centroids_map[f"v{v1}"].astype(np.float64)
             c2 = centroids_map[f"v{v2}"].astype(np.float64)
             c3 = centroids_map[f"v{v3}"].astype(np.float64)
+            a1 = np.linalg.norm(c1, axis=1) > 0.5
+            a2 = np.linalg.norm(c2, axis=1) > 0.5
+            a3 = np.linalg.norm(c3, axis=1) > 0.5
+            m12, m23, m13 = a1 & a2, a2 & a3, a1 & a3
             cos12 = np.sum(c1 * c2, axis=1)
             cos23 = np.sum(c2 * c3, axis=1)
             cos13 = np.sum(c1 * c3, axis=1)
-            # Null: cross-expert cosine between expert i at pass 1 and expert j!=i at pass 2
-            sim12_all = c1 @ c2.T
-            off_diag = sim12_all[~np.eye(N_EXPERTS, dtype=bool)]
+            sim12_all = c1[m12] @ c2[m12].T
+            off_diag = sim12_all[~np.eye(int(m12.sum()), dtype=bool)]
             drift_out[str(phys)] = {
                 "visits": [v1, v2, v3],
-                "same_expert_cos_p1_p2_mean": float(np.mean(cos12)),
-                "same_expert_cos_p2_p3_mean": float(np.mean(cos23)),
-                "same_expert_cos_p1_p3_mean": float(np.mean(cos13)),
+                "n_active_p1": int(a1.sum()),
+                "n_active_p2": int(a2.sum()),
+                "n_active_p3": int(a3.sum()),
+                "dormant_p1_experts": np.flatnonzero(~a1).tolist(),
+                "dormant_p2_experts": np.flatnonzero(~a2).tolist(),
+                "dormant_p3_experts": np.flatnonzero(~a3).tolist(),
+                "same_expert_cos_p1_p2_mean": float(np.mean(cos12[m12])),
+                "same_expert_cos_p2_p3_mean": float(np.mean(cos23[m23])),
+                "same_expert_cos_p1_p3_mean": float(np.mean(cos13[m13])),
                 "cross_expert_null_p1_p2_mean": float(np.mean(off_diag)),
                 "cross_expert_null_p1_p2_std": float(np.std(off_diag, ddof=1)),
-                "per_expert_cos_p1_p2": [float(x) for x in cos12],
-                "per_expert_cos_p2_p3": [float(x) for x in cos23],
-                "per_expert_cos_p1_p3": [float(x) for x in cos13],
+                "per_expert_cos_p1_p2": [float(x) if m12[i] else None for i, x in enumerate(cos12)],
+                "per_expert_cos_p2_p3": [float(x) if m23[i] else None for i, x in enumerate(cos23)],
+                "per_expert_cos_p1_p3": [float(x) if m13[i] else None for i, x in enumerate(cos13)],
             }
     if drift_out:
         (args.out_dir / "pass_semantic_drift.json").write_text(json.dumps(drift_out, indent=2))
