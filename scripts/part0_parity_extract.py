@@ -50,7 +50,7 @@ def main() -> None:
 
     if args.backend == "vllm":
         assert cc >= (8, 9), f"vLLM NVFP4 requires SM89+, got {cc}"
-        gpu_util = 0.96 if vram_gb < 40 else 0.65
+        gpu_util = 0.96 if vram_gb < 40 else min(0.65, max(0.36, 30.0 / vram_gb))
         model = sync_model(
             load_model(
                 MODEL_ID,

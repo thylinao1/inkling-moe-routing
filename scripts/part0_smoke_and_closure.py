@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 import time
 from pathlib import Path
 
@@ -112,7 +113,10 @@ def load_router_and_controller_weights(model_id: str) -> dict[str, dict[int, np.
         "ctrl_gain": {},
     }
     for shard, keys in shard_to_keys.items():
+        ts = time.time()
+        print(f"[Part 0] Downloading/resolving shard {shard} (HF_HUB_DISABLE_XET={os.environ.get('HF_HUB_DISABLE_XET')})...", flush=True)
         shard_path = hf_hub_download(model_id, shard)
+        print(f"[Part 0] Resolved {shard} in {time.time() - ts:.1f}s -> {shard_path}", flush=True)
         with safe_open(shard_path, framework="pt", device="cpu") as f:
             for k in keys:
                 parts = k.split(".")
@@ -164,7 +168,10 @@ def main() -> None:
     if total_vram_gb < 40:
         max_len, gpu_util = min(args.max_model_len, 512), 0.96
     else:
-        max_len, gpu_util = args.max_model_len, args.gpu_mem_util
+        max_len = args.max_model_len
+        # Cap reserved VRAM safely around ~32 GiB so MIG-47G reporting 93G physical never over-allocates
+        gpu_util = min(args.gpu_mem_util, max(0.36, 30.0 / total_vram_gb))
+    print(f"[Part 0] Using max_model_len={max_len}, gpu_memory_utilization={gpu_util:.3f}", flush=True)
 
     model = sync_model(
         load_model(

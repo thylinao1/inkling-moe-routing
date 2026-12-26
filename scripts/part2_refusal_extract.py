@@ -143,7 +143,7 @@ def main() -> None:
     from interp_engine.sync import sync_model
 
     vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
-    gpu_util = 0.96 if vram_gb < 40 else args.gpu_mem_util
+    gpu_util = 0.96 if vram_gb < 40 else min(args.gpu_mem_util, max(0.36, 30.0 / vram_gb))
     model = sync_model(
         load_model(
             MODEL_ID,
