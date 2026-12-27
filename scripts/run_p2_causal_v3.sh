@@ -13,7 +13,7 @@ set +e
 PYTHONPATH=src:scripts "${INKLING_PY}" scripts/part2_causal_ablation.py \
   --targets-json "${OUT}/causal_targets.json" \
   --out-json "${OUT}/part2_causal_ablation.json" \
-  --max-new-tokens 256
+  --max-new-tokens 160
 rc=$?
 set -e
 if [ $rc -ne 0 ]; then

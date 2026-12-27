@@ -9,7 +9,7 @@ PYTHONPATH=src "${INKLING_PY}" scripts/part2_refusal_extract.py \
   --suite data/raw/corpora/corpus_part2_refusal.json \
   --out-dir /content/inkling_out_p2 \
   --reasoning-effort none \
-  --max-new-tokens 256 \
+  --max-new-tokens 160 \
   --max-model-len 512
 rc=$?
 set -e
