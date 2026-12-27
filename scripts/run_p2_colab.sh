@@ -20,5 +20,7 @@ if [ $rc -ne 0 ]; then
     exit $rc
   fi
 fi
-touch /content/inkling_out_p2/DONE_PART2_VLLM.ok
+echo "ok" > /content/inkling_out_p2/DONE_PART2_VLLM.ok
+tar -czf /content/inkling_out_p2.tar.gz -C /content/inkling_out_p2 .
+ls -lh /content/inkling_out_p2.tar.gz
 echo "[run_p2_colab] ALL DONE!"

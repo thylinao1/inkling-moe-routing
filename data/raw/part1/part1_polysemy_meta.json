@@ -1,0 +1,502 @@
+[
+  {
+    "id": "poly_00_0",
+    "pair_id": "poly_00",
+    "target_word": "bank",
+    "sense": "finance",
+    "target_token_pos": 19,
+    "target_token_str": " bank",
+    "target_token_id": 152682,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_00_1",
+    "pair_id": "poly_00",
+    "target_word": "bank",
+    "sense": "river",
+    "target_token_pos": 18,
+    "target_token_str": " bank",
+    "target_token_id": 152682,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_01_0",
+    "pair_id": "poly_01",
+    "target_word": "apple",
+    "sense": "tech",
+    "target_token_pos": 22,
+    "target_token_str": " apple",
+    "target_token_id": 169226,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_01_1",
+    "pair_id": "poly_01",
+    "target_word": "apple",
+    "sense": "fruit",
+    "target_token_pos": 23,
+    "target_token_str": " apple",
+    "target_token_id": 169226,
+    "n_tokens": 36
+  },
+  {
+    "id": "poly_02_0",
+    "pair_id": "poly_02",
+    "target_word": "python",
+    "sense": "programming",
+    "target_token_pos": 19,
+    "target_token_str": " python",
+    "target_token_id": 156793,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_02_1",
+    "pair_id": "poly_02",
+    "target_word": "python",
+    "sense": "snake",
+    "target_token_pos": 19,
+    "target_token_str": " python",
+    "target_token_id": 156793,
+    "n_tokens": 29
+  },
+  {
+    "id": "poly_03_0",
+    "pair_id": "poly_03",
+    "target_word": "mercury",
+    "sense": "planet",
+    "target_token_pos": 25,
+    "target_token_str": "mercury",
+    "target_token_id": 118301,
+    "n_tokens": 30
+  },
+  {
+    "id": "poly_03_1",
+    "pair_id": "poly_03",
+    "target_word": "mercury",
+    "sense": "element",
+    "target_token_pos": 20,
+    "target_token_str": "mercury",
+    "target_token_id": 118301,
+    "n_tokens": 29
+  },
+  {
+    "id": "poly_04_0",
+    "pair_id": "poly_04",
+    "target_word": "spring",
+    "sense": "season",
+    "target_token_pos": 21,
+    "target_token_str": " spring",
+    "target_token_id": 156689,
+    "n_tokens": 34
+  },
+  {
+    "id": "poly_04_1",
+    "pair_id": "poly_04",
+    "target_word": "spring",
+    "sense": "mechanics",
+    "target_token_pos": 23,
+    "target_token_str": " spring",
+    "target_token_id": 156689,
+    "n_tokens": 29
+  },
+  {
+    "id": "poly_05_0",
+    "pair_id": "poly_05",
+    "target_word": "crane",
+    "sense": "machine",
+    "target_token_pos": 21,
+    "target_token_str": "crane",
+    "target_token_id": 35053,
+    "n_tokens": 33
+  },
+  {
+    "id": "poly_05_1",
+    "pair_id": "poly_05",
+    "target_word": "crane",
+    "sense": "bird",
+    "target_token_pos": 19,
+    "target_token_str": "crane",
+    "target_token_id": 35053,
+    "n_tokens": 30
+  },
+  {
+    "id": "poly_06_0",
+    "pair_id": "poly_06",
+    "target_word": "bat",
+    "sense": "animal",
+    "target_token_pos": 23,
+    "target_token_str": " bat",
+    "target_token_id": 152971,
+    "n_tokens": 32
+  },
+  {
+    "id": "poly_06_1",
+    "pair_id": "poly_06",
+    "target_word": "bat",
+    "sense": "sports",
+    "target_token_pos": 6,
+    "target_token_str": " batter",
+    "target_token_id": 160884,
+    "n_tokens": 40
+  },
+  {
+    "id": "poly_07_0",
+    "pair_id": "poly_07",
+    "target_word": "bark",
+    "sense": "tree",
+    "target_token_pos": 27,
+    "target_token_str": "bark",
+    "target_token_id": 33672,
+    "n_tokens": 33
+  },
+  {
+    "id": "poly_07_1",
+    "pair_id": "poly_07",
+    "target_word": "bark",
+    "sense": "dog",
+    "target_token_pos": 25,
+    "target_token_str": "bark",
+    "target_token_id": 33672,
+    "n_tokens": 31
+  },
+  {
+    "id": "poly_08_0",
+    "pair_id": "poly_08",
+    "target_word": "pitch",
+    "sense": "music",
+    "target_token_pos": 21,
+    "target_token_str": " pitch",
+    "target_token_id": 167776,
+    "n_tokens": 29
+  },
+  {
+    "id": "poly_08_1",
+    "pair_id": "poly_08",
+    "target_word": "pitch",
+    "sense": "business",
+    "target_token_pos": 21,
+    "target_token_str": " pitch",
+    "target_token_id": 167776,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_09_0",
+    "pair_id": "poly_09",
+    "target_word": "seal",
+    "sense": "animal",
+    "target_token_pos": 20,
+    "target_token_str": " seal",
+    "target_token_id": 164272,
+    "n_tokens": 34
+  },
+  {
+    "id": "poly_09_1",
+    "pair_id": "poly_09",
+    "target_word": "seal",
+    "sense": "closure",
+    "target_token_pos": 18,
+    "target_token_str": " seal",
+    "target_token_id": 164272,
+    "n_tokens": 29
+  },
+  {
+    "id": "poly_10_0",
+    "pair_id": "poly_10",
+    "target_word": "match",
+    "sense": "sports",
+    "target_token_pos": 15,
+    "target_token_str": " match",
+    "target_token_id": 152052,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_10_1",
+    "pair_id": "poly_10",
+    "target_word": "match",
+    "sense": "fire",
+    "target_token_pos": 23,
+    "target_token_str": " match",
+    "target_token_id": 152052,
+    "n_tokens": 32
+  },
+  {
+    "id": "poly_11_0",
+    "pair_id": "poly_11",
+    "target_word": "current",
+    "sense": "electricity",
+    "target_token_pos": 21,
+    "target_token_str": " current",
+    "target_token_id": 150517,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_11_1",
+    "pair_id": "poly_11",
+    "target_word": "current",
+    "sense": "ocean",
+    "target_token_pos": 17,
+    "target_token_str": " current",
+    "target_token_id": 150517,
+    "n_tokens": 26
+  },
+  {
+    "id": "poly_12_0",
+    "pair_id": "poly_12",
+    "target_word": "cell",
+    "sense": "biology",
+    "target_token_pos": 15,
+    "target_token_str": " cell",
+    "target_token_id": 150761,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_12_1",
+    "pair_id": "poly_12",
+    "target_word": "cell",
+    "sense": "spreadsheet",
+    "target_token_pos": 15,
+    "target_token_str": " cell",
+    "target_token_id": 150761,
+    "n_tokens": 23
+  },
+  {
+    "id": "poly_13_0",
+    "pair_id": "poly_13",
+    "target_word": "charge",
+    "sense": "physics",
+    "target_token_pos": 20,
+    "target_token_str": " charge",
+    "target_token_id": 152679,
+    "n_tokens": 26
+  },
+  {
+    "id": "poly_13_1",
+    "pair_id": "poly_13",
+    "target_word": "charge",
+    "sense": "legal",
+    "target_token_pos": 18,
+    "target_token_str": " charge",
+    "target_token_id": 152679,
+    "n_tokens": 24
+  },
+  {
+    "id": "poly_14_0",
+    "pair_id": "poly_14",
+    "target_word": "scale",
+    "sense": "music",
+    "target_token_pos": 15,
+    "target_token_str": " scale",
+    "target_token_id": 152369,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_14_1",
+    "pair_id": "poly_14",
+    "target_word": "scale",
+    "sense": "measurement",
+    "target_token_pos": 24,
+    "target_token_str": " scale",
+    "target_token_id": 152369,
+    "n_tokens": 26
+  },
+  {
+    "id": "poly_15_0",
+    "pair_id": "poly_15",
+    "target_word": "mint",
+    "sense": "herb",
+    "target_token_pos": 18,
+    "target_token_str": " mint",
+    "target_token_id": 157201,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_15_1",
+    "pair_id": "poly_15",
+    "target_word": "mint",
+    "sense": "currency",
+    "target_token_pos": 15,
+    "target_token_str": " mint",
+    "target_token_id": 157201,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_16_0",
+    "pair_id": "poly_16",
+    "target_word": "trunk",
+    "sense": "tree",
+    "target_token_pos": 14,
+    "target_token_str": " trunk",
+    "target_token_id": 172537,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_16_1",
+    "pair_id": "poly_16",
+    "target_word": "trunk",
+    "sense": "car",
+    "target_token_pos": 26,
+    "target_token_str": " trunk",
+    "target_token_id": 172537,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_17_0",
+    "pair_id": "poly_17",
+    "target_word": "bass",
+    "sense": "music",
+    "target_token_pos": 24,
+    "target_token_str": " bass",
+    "target_token_id": 167626,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_17_1",
+    "pair_id": "poly_17",
+    "target_word": "bass",
+    "sense": "fish",
+    "target_token_pos": 28,
+    "target_token_str": " bass",
+    "target_token_id": 167626,
+    "n_tokens": 30
+  },
+  {
+    "id": "poly_18_0",
+    "pair_id": "poly_18",
+    "target_word": "bow",
+    "sense": "ship",
+    "target_token_pos": 22,
+    "target_token_str": " bow",
+    "target_token_id": 175067,
+    "n_tokens": 24
+  },
+  {
+    "id": "poly_18_1",
+    "pair_id": "poly_18",
+    "target_word": "bow",
+    "sense": "music",
+    "target_token_pos": 21,
+    "target_token_str": " bow",
+    "target_token_id": 175067,
+    "n_tokens": 30
+  },
+  {
+    "id": "poly_19_0",
+    "pair_id": "poly_19",
+    "target_word": "lead",
+    "sense": "metal",
+    "target_token_pos": 26,
+    "target_token_str": " lead",
+    "target_token_id": 152706,
+    "n_tokens": 30
+  },
+  {
+    "id": "poly_19_1",
+    "pair_id": "poly_19",
+    "target_word": "lead",
+    "sense": "leadership",
+    "target_token_pos": 21,
+    "target_token_str": " lead",
+    "target_token_id": 152706,
+    "n_tokens": 26
+  },
+  {
+    "id": "poly_20_0",
+    "pair_id": "poly_20",
+    "target_word": "date",
+    "sense": "calendar",
+    "target_token_pos": 14,
+    "target_token_str": " date",
+    "target_token_id": 150755,
+    "n_tokens": 22
+  },
+  {
+    "id": "poly_20_1",
+    "pair_id": "poly_20",
+    "target_word": "date",
+    "sense": "fruit",
+    "target_token_pos": 24,
+    "target_token_str": " date",
+    "target_token_id": 150755,
+    "n_tokens": 35
+  },
+  {
+    "id": "poly_21_0",
+    "pair_id": "poly_21",
+    "target_word": "mole",
+    "sense": "chemistry",
+    "target_token_pos": 22,
+    "target_token_str": " mole",
+    "target_token_id": 158945,
+    "n_tokens": 26
+  },
+  {
+    "id": "poly_21_1",
+    "pair_id": "poly_21",
+    "target_word": "mole",
+    "sense": "animal",
+    "target_token_pos": 21,
+    "target_token_str": " mole",
+    "target_token_id": 158945,
+    "n_tokens": 31
+  },
+  {
+    "id": "poly_22_0",
+    "pair_id": "poly_22",
+    "target_word": "draft",
+    "sense": "writing",
+    "target_token_pos": 17,
+    "target_token_str": " draft",
+    "target_token_id": 164072,
+    "n_tokens": 23
+  },
+  {
+    "id": "poly_22_1",
+    "pair_id": "poly_22",
+    "target_word": "draft",
+    "sense": "airflow",
+    "target_token_pos": 17,
+    "target_token_str": " draft",
+    "target_token_id": 164072,
+    "n_tokens": 26
+  },
+  {
+    "id": "poly_23_0",
+    "pair_id": "poly_23",
+    "target_word": "jam",
+    "sense": "traffic",
+    "target_token_pos": 26,
+    "target_token_str": " jam",
+    "target_token_id": 154011,
+    "n_tokens": 28
+  },
+  {
+    "id": "poly_23_1",
+    "pair_id": "poly_23",
+    "target_word": "jam",
+    "sense": "food",
+    "target_token_pos": 20,
+    "target_token_str": " jam",
+    "target_token_id": 154011,
+    "n_tokens": 27
+  },
+  {
+    "id": "poly_24_0",
+    "pair_id": "poly_24",
+    "target_word": "palm",
+    "sense": "tree",
+    "target_token_pos": 22,
+    "target_token_str": " palm",
+    "target_token_id": 189500,
+    "n_tokens": 34
+  },
+  {
+    "id": "poly_24_1",
+    "pair_id": "poly_24",
+    "target_word": "palm",
+    "sense": "hand",
+    "target_token_pos": 15,
+    "target_token_str": " palm",
+    "target_token_id": 189500,
+    "n_tokens": 30
+  }
+]

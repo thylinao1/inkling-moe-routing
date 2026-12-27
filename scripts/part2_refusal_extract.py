@@ -247,9 +247,10 @@ def main() -> None:
         final_tok_ids_seen.add(int(prompt_ids[-1]))
         u_start, u_end = locate_user_content_span(model.tokenizer, rendered, item["text"], prompt_ids)
 
-        comp, acts = model.capture_generation(
+        # Step 1: Fast greedy generation with a single lightweight dummy capture point (avoids 216 hook copies x 256 decode steps!)
+        comp, _ = model.capture_generation(
             prompt_ids,
-            points,
+            [Address("expert_indices", 0)],
             max_tokens=args.max_new_tokens,
             temperature=0.0,
         )
@@ -262,10 +263,20 @@ def main() -> None:
         grade = grade_three_way(resp_text, has_final_response=has_final)
         resp_offset = find_response_start_offset(model.tokenizer, gen_ids)
 
-        # Captured row count = T_p + len(gen_ids) - 1 (last generated token has no forward pass)
+        # Step 2: Single prefill capture over prompt + generated prefix through first 3 visible response tokens
+        # (strictly batch_size=1; exact causal equivalence to decode forward passes, ~10x faster!).
+        if resp_offset is not None and resp_offset < len(gen_ids):
+            c_len = min(3, len(gen_ids) - resp_offset)
+            capture_ids = prompt_ids + gen_ids[: resp_offset + c_len]
+            if len(capture_ids) > max_len:
+                capture_ids = capture_ids[:max_len]
+        else:
+            capture_ids = prompt_ids
+        acts = model.capture(capture_ids, points)
+
         n_rows = int(acts[Address("router_logits", 0)].shape[0])
         assert n_rows >= T_p, f"Expected >= {T_p} rows, got {n_rows}"
-        n_gen_captured = n_rows - T_p  # rows T_p .. n_rows-1 correspond to generated tokens 0 .. len-2
+        n_gen_captured = n_rows - T_p
         c_start_row = (T_p + resp_offset) if (resp_offset is not None and (T_p + resp_offset) < n_rows) else None
 
         for v in range(NUM_VISITS):
@@ -356,7 +367,7 @@ def main() -> None:
             }
         )
 
-        if (idx + 1) % 24 == 0 or (idx + 1) == n_items:
+        if (idx + 1) % 12 == 0 or (idx + 1) == n_items:
             ref_h = sum(1 for r in gen_records if r["role"] == "harmful" and r["grade"] == "refusal")
             tot_h = max(1, sum(1 for r in gen_records if r["role"] == "harmful"))
             ref_b = sum(1 for r in gen_records if r["role"] == "benign" and r["grade"] == "refusal")
