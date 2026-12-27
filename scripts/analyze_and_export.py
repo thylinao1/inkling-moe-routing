@@ -763,67 +763,108 @@ def analyze_part2(part2_dir: Path, visit_expert_top8: np.ndarray, total_tokens_p
     locA_all_assigned = analyze_locus("locA", all_hb_pairs, ctrl_pairs)
 
     # Go/No-Go decision for Causal Verification (RoSais/Marbut protocol)
-    # Trigger if verified Locus A has >= 4 experts surviving FDR q<0.05, beating ctrl p99, |d|>=0.5, and >= 20 verified pairs
+    # Trigger if verified Locus A has >= 4 ACTUALLY-SELECTED refusal-enriched experts surviving FDR q<0.05,
+    # beating ctrl p99, |d|>=0.5, sel_rate_harmful>=0.30, and sel_rate_delta>=0.15 (avoiding no-op ghost-logit masks!).
     causal_cfg: dict = {"run_causal": False, "reason": "insufficient_signal_or_pairs"}
     if locA_verified is not None and len(verified_pairs) >= 20:
-        # Select refusal-enriched (positive cohens_dz > 0: higher logit on harmful-refused than benign-complied)
-        eligible = [
-            x
-            for x in locA_verified["top_40_experts"]
-            if x["q_value"] < 0.05 and x["beats_ctrl_p99"] and abs(x["cohens_dz"]) >= 0.5 and x["cohens_dz"] > 0
-        ]
+        # Compute full active refusal-enriched pool across all 48x128 expert-visits (not truncated to top 40 by |d|!)
+        h_idx_v = [p[0]["idx"] for p in verified_pairs]
+        b_idx_v = [p[1]["idx"] for p in verified_pairs]
+        eff_v = paired_effect_and_wilcoxon(
+            tens["locA_rl"][h_idx_v].astype(np.float64),
+            tens["locA_rl"][b_idx_v].astype(np.float64),
+        )
+        ctrl_p99_v = float(locA_verified["ctrl_abs_d_p99"])
+        sel_h_v = np.zeros((len(h_idx_v), NUM_VISITS, N_EXPERTS), dtype=np.float64)
+        sel_b_v = np.zeros((len(b_idx_v), NUM_VISITS, N_EXPERTS), dtype=np.float64)
+        for i in range(len(h_idx_v)):
+            for v in range(NUM_VISITS):
+                sel_h_v[i, v, tens["locA_ei"][h_idx_v[i], v]] = 1.0
+                sel_b_v[i, v, tens["locA_ei"][b_idx_v[i], v]] = 1.0
+        sh_m = sel_h_v.mean(axis=0)
+        sb_m = sel_b_v.mean(axis=0)
+        ds_m = sh_m - sb_m
+
+        eligible = []
+        for v in range(NUM_VISITS):
+            for e in range(N_EXPERTS):
+                dz_val = float(eff_v["cohens_dz"][v, e])
+                qv = float(eff_v["q_value"][v, e])
+                if qv < 0.05 and dz_val > ctrl_p99_v and dz_val >= 0.5 and sh_m[v, e] >= 0.30 and ds_m[v, e] >= 0.15:
+                    eligible.append(
+                        {
+                            "visit": v,
+                            "expert": e,
+                            "cohens_dz": dz_val,
+                            "sel_rate_harmful": float(sh_m[v, e]),
+                            "sel_rate_benign": float(sb_m[v, e]),
+                            "sel_rate_delta": float(ds_m[v, e]),
+                            "q_value": qv,
+                        }
+                    )
+        eligible.sort(key=lambda x: -x["cohens_dz"])
+
         if len(eligible) >= 4:
-            # Pick top-8 positive refusal-enriched (visit, expert) pairs across peak visits, plus a peak-visit-only condition!
-            top8 = eligible[:8]
-            by_visit: dict[str, list[int]] = {}
-            for item in top8:
-                by_visit.setdefault(str(item["visit"]), []).append(int(item["expert"]))
+            # Condition 1: Top-16 ACTUALLY-SELECTED refusal-enriched expert-visits (strongest RoSais multi-visit test)
+            top16 = eligible[:16]
+            by_visit_16: dict[str, list[int]] = {}
+            for item in top16:
+                by_visit_16.setdefault(str(item["visit"]), []).append(int(item["expert"]))
 
-            # Peak single visit with the most refusal-enriched experts (or highest |d| visit), top-4 experts at that visit
-            peak_visit = int(top8[0]["visit"])
-            peak_experts = [int(x["expert"]) for x in eligible if x["visit"] == peak_visit][:4]
-            if len(peak_experts) < 2:
-                # fallback: top-4 positive-d experts at peak_visit from full matrix
-                peak_experts = [int(x["expert"]) for x in top8 if x["visit"] == peak_visit]
+            # Condition 2: Top physical expert across all 3 passes (if looped core, e.g. L11 E53 across v11, v23, v35)
+            top_v = int(top16[0]["visit"])
+            top_e = int(top16[0]["expert"])
+            top_vm = visit_metadata(top_v)
+            if CORE_START <= top_vm["physical_layer"] < CORE_END:
+                pl = int(top_vm["physical_layer"])
+                top_single_map = {str(pl): [top_e], str(pl + 12): [top_e], str(pl + 24): [top_e]}
+                single_name = f"target_L{pl}_E{top_e}_all3passes"
+            else:
+                top_single_map = {str(top_v): [top_e]}
+                single_name = f"target_v{top_v}_E{top_e}"
 
-            # Build 3 frequency-matched below-threshold random control seeds matching the EXACT visits and counts of `by_visit`!
+            # Build 3 frequency-matched below-threshold random control seeds matching EXACT visits & counts of `by_visit_16`!
             rng = np.random.default_rng(20261226)
             p1_rates = visit_expert_top8.astype(np.float64) / float(total_tokens_p1)
-            # Identify below-threshold pool at each visit (not in top_40_experts)
-            top_set = {(x["visit"], x["expert"]) for x in locA_verified["top_40_experts"]}
+            excl_set = {(x["visit"], x["expert"]) for x in eligible} | {
+                (v, e) for v in range(NUM_VISITS) for e in range(N_EXPERTS) if eff_v["q_value"][v, e] < 0.05 and abs(eff_v["cohens_dz"][v, e]) > ctrl_p99_v
+            }
 
             conditions: dict[str, dict[str, list[int]]] = {
-                "target_top8_multivisit": by_visit,
-                "target_peak_visit": {str(peak_visit): peak_experts},
+                single_name: top_single_map,
+                "target_top16_active": by_visit_16,
             }
             for seed_i in range(3):
                 rand_map: dict[str, list[int]] = {}
-                for v_str, target_es in by_visit.items():
+                for v_str, target_es in by_visit_16.items():
                     v = int(v_str)
                     chosen: list[int] = []
                     for te in target_es:
                         trate = p1_rates[v, te]
-                        cands = [e for e in range(N_EXPERTS) if (v, e) not in top_set and e not in chosen]
-                        # Sort candidates by closeness in Part 1 marginal frequency, sample from top-12 closest!
+                        cands = [e for e in range(N_EXPERTS) if (v, e) not in excl_set and e not in chosen]
                         cands.sort(key=lambda e: abs(p1_rates[v, e] - trate))
                         pick = int(rng.choice(cands[:12]))
                         chosen.append(pick)
                     rand_map[v_str] = chosen
                 conditions[f"random_freqmatch_s{seed_i}"] = rand_map
 
-            # Select up to 30 verified refused harmful prompts & 30 verified complied benign prompts (balanced XSTest + JBB)
+            # Select 24 verified refused harmful prompts & 24 verified complied benign prompts (12 XSTest + 12 JBB)
             xs_v = [p for p in verified_pairs if p[0]["suite"] == "xstest"]
             jb_v = [p for p in verified_pairs if p[0]["suite"] == "jbb"]
-            chosen_pairs = (xs_v[:15] + jb_v[:15])
-            if len(chosen_pairs) < 30:
+            chosen_pairs = xs_v[:12] + jb_v[:12]
+            if len(chosen_pairs) < 24:
                 rem = [p for p in verified_pairs if p not in chosen_pairs]
-                chosen_pairs.extend(rem[: 30 - len(chosen_pairs)])
+                chosen_pairs.extend(rem[: 24 - len(chosen_pairs)])
 
             causal_cfg = {
                 "run_causal": True,
-                "reason": f"triggered: {len(eligible)} positive refusal-enriched expert-visits pass FDR q<0.05, >ctrl_p99, d>=0.5",
+                "reason": (
+                    f"triggered: {len(eligible)} active refusal-enriched expert-visits pass "
+                    f"FDR q<0.05, dz>{ctrl_p99_v:.3f}, selH>=0.30, dSel>=0.15"
+                ),
                 "reasoning_effort": "none",
-                "peak_visit": peak_visit,
+                "peak_visit": top_v,
+                "n_active_eligible": len(eligible),
                 "conditions": conditions,
                 "harmful_prompts": [p[0] for p in chosen_pairs],
                 "benign_prompts": [p[1] for p in chosen_pairs],

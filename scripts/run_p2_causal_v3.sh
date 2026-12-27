@@ -7,6 +7,7 @@ mkdir -p "${OUT}"
 cd "${REPO}"
 
 source scripts/ensure_local_env_v3.sh
+export VLLM_ALLOW_INSECURE_SERIALIZATION=1
 "${INKLING_PY}" -c 'import sys, torch; sys.exit(0 if torch.cuda.is_available() else 1)' || exit 21
 
 set +e

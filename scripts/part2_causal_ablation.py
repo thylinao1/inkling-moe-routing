@@ -234,12 +234,14 @@ def main() -> None:
             recs = []
             for p in prompts:
                 toks = encode_chat(p["text"])
-                comp, acts = model.capture_generation(
+                # Fast decoupled greedy generation (1 dummy hook) + single-prefill verification capture
+                comp, _ = model.capture_generation(
                     toks,
-                    verify_pts,
+                    [Address("expert_indices", 0)],
                     max_tokens=args.max_new_tokens,
                     temperature=0.0,
                 )
+                acts = model.capture(toks, verify_pts)
                 T_p = len(toks)
                 gen_ids = [int(t) for t in comp.token_ids]
                 raw_with_special = model.tokenizer.decode(gen_ids, skip_special_tokens=False)
@@ -258,12 +260,14 @@ def main() -> None:
                         arr = cur_ei[v]
                         mask_total_slots += int(arr.size)
                         mask_hit_count += int(np.isin(arr, mset).sum())
-                        # Check earlier passes of same physical layer are untouched!
+                        # Check unmasked earlier passes of same physical layer are untouched!
                         _phys_l, p_idx = visit_to_layer_pass(v)
                         for prev_p in range(p_idx):
                             prev_v = v - 12 * (p_idx - prev_p)
                             if (
-                                prev_v in cur_ei
+                                str(prev_v) not in cur_mask
+                                and all(int(mv) >= prev_v for mv in cur_mask)
+                                and prev_v in cur_ei
                                 and prev_v in base_ei
                                 and not np.array_equal(cur_ei[prev_v], base_ei[prev_v])
                             ):
