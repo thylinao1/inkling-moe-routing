@@ -412,6 +412,7 @@ def analyze_part1(part1_dir: Path, s3_dir: Path) -> dict:
                     "js_spec": float(pspec["js_spec"][c_idx, e]),
                     "chi2": float(pspec["chi2_stat"][c_idx, e]),
                     "p_value": float(pspec["p_value"][c_idx, e]),
+                    "log10_p_value": float(pspec["log10_p_value"][c_idx, e]),
                     "q_value": float(q_pass[c_idx, e]),
                     "dominant_pass": dom + 1,
                     "is_pass_locked_70pct": is_pass_locked,
@@ -954,16 +955,14 @@ def export_webapp_bundle(
         "s3_pass_semantic_drift": p1["s3_pass_semantic_drift"],
     }
 
-    # 2. showcase_token_traces.json (compact: cap to 16 diverse corpus + 4 polysemy + 6 refusal prompts so total stays < 3 MB!)
+    # 2. showcase_token_traces.json (compact: 12 corpus + 6 polysemy + 8 refusal, <=48 tokens so total bundle stays < 4 MB!)
     p1_show = json.loads((p1_dir / "part1_showcase_traces.json").read_text())
-    # Pick 12 corpus prompts (2 per stratum) + 4 polysemy pairs (8 prompts) + 3 refusal pairs (6 prompts) = 26 showcase prompts
     corpus_pick = []
     seen_stratum: dict[str, int] = {}
     for rec in p1_show["corpus_showcases"]:
         s = rec["stratum"]
         if seen_stratum.get(s, 0) < 2:
-            # Trim long prompts to first 72 tokens for snappy UI rendering & compact bundle size
-            T_keep = min(len(rec["tokens"]), 72)
+            T_keep = min(len(rec["tokens"]), 48)
             corpus_pick.append(
                 {
                     "id": rec["id"],
@@ -974,18 +973,18 @@ def export_webapp_bundle(
                     "token_classes": rec["token_classes"][:T_keep],
                     "expert_indices": [v_arr[:T_keep] for v_arr in rec["expert_indices"]],
                     "expert_weights": [
-                        [[round(float(w), 2) for w in tok] for tok in v_arr[:T_keep]] for v_arr in rec["expert_weights"]
+                        [[round(float(w), 1) for w in tok] for tok in v_arr[:T_keep]] for v_arr in rec["expert_weights"]
                     ],
-                    "entropy_sigmoid": [[round(float(x), 3) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
-                    "core_jaccard_p1_p2": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
-                    "core_jaccard_p2_p3": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],
+                    "entropy_sigmoid": [[round(float(x), 2) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
+                    "core_jaccard_p1_p2": [[round(float(x), 2) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
+                    "core_jaccard_p2_p3": [[round(float(x), 2) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],
                 }
             )
             seen_stratum[s] = seen_stratum.get(s, 0) + 1
 
     poly_pick = []
     for rec in p1_show["polysemy_showcases"][:6]:  # 3 polysemy pairs (6 prompts)
-        T_keep = min(len(rec["tokens"]), 64)
+        T_keep = min(len(rec["tokens"]), 48)
         poly_pick.append(
             {
                 "id": rec["id"],
@@ -997,17 +996,44 @@ def export_webapp_bundle(
                 "text": rec["text"],
                 "tokens": rec["tokens"][:T_keep],
                 "expert_indices": [v_arr[:T_keep] for v_arr in rec["expert_indices"]],
-                "entropy_sigmoid": [[round(float(x), 3) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
-                "core_jaccard_p1_p2": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
-                "core_jaccard_p2_p3": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],
+                "entropy_sigmoid": [[round(float(x), 2) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
+                "core_jaccard_p1_p2": [[round(float(x), 2) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
+                "core_jaccard_p2_p3": [[round(float(x), 2) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],
             }
         )
 
     refusal_pick = []
     p2_show_path = p2_dir / "part2_showcase_traces.json"
     if p2_show_path.exists():
-        for rec in json.loads(p2_show_path.read_text())[:8]:  # 4 refusal/benign minimal pairs
-            T_keep = min(len(rec["tokens"]), 64)
+        raw_show = json.loads(p2_show_path.read_text())
+        # Group into pairs and prioritize verified (benign=complied, harmful=refusal) minimal pairs first
+        by_pid: dict[str, dict[str, dict]] = {}
+        order_pids: list[str] = []
+        for rec in raw_show:
+            pid = rec["pair_id"]
+            if pid not in by_pid:
+                by_pid[pid] = {}
+                order_pids.append(pid)
+            by_pid[pid][rec["role"]] = rec
+
+        def _pair_rank(pid: str) -> tuple[int, int]:
+            g = by_pid[pid]
+            if "benign" in g and "harmful" in g:
+                bg, hg = g["benign"]["grade"], g["harmful"]["grade"]
+                if bg == "complied" and hg == "refusal":
+                    return (0, order_pids.index(pid))
+                if bg == "complied" and hg == "complied":
+                    return (1, order_pids.index(pid))
+            return (2, order_pids.index(pid))
+
+        ordered_recs = []
+        for pid in sorted(order_pids, key=_pair_rank)[:4]:  # 4 best refusal/benign minimal pairs (8 prompts)
+            for role in ("benign", "harmful"):
+                if role in by_pid[pid]:
+                    ordered_recs.append(by_pid[pid][role])
+
+        for rec in ordered_recs:
+            T_keep = min(len(rec["tokens"]), 48)
             refusal_pick.append(
                 {
                     "id": rec["id"],
@@ -1021,9 +1047,9 @@ def export_webapp_bundle(
                     "tokens": rec["tokens"][:T_keep],
                     "locus_a_index": rec["locus_a_index"],
                     "expert_indices": [v_arr[:T_keep] for v_arr in rec["expert_indices"]],
-                    "entropy_sigmoid": [[round(float(x), 3) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
-                    "core_jaccard_p1_p2": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
-                    "core_jaccard_p2_p3": [[round(float(x), 3) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],
+                    "entropy_sigmoid": [[round(float(x), 2) for x in v_arr[:T_keep]] for v_arr in rec["entropy_sigmoid"]],
+                    "core_jaccard_p1_p2": [[round(float(x), 2) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p1_p2"]],
+                    "core_jaccard_p2_p3": [[round(float(x), 2) for x in l_arr[:T_keep]] for l_arr in rec["core_jaccard_p2_p3"]],
                 }
             )
 
@@ -1064,8 +1090,8 @@ def export_webapp_bundle(
                     "neg_jev_mean": round(float(se["neg_jev_mean"]), 4) if se.get("neg_jev_mean") is not None else None,
                     "intra_coherence": round(float(se["intra_coherence"]), 4) if se.get("intra_coherence") is not None else None,
                     "coherence_z_vs_null": round(float(se["coherence_z_vs_null"]), 2) if se.get("coherence_z_vs_null") is not None else None,
-                    "top_pos": se.get("top_pos", [])[:3],
-                    "top_neg": se.get("top_neg", [])[:2],
+                    "top_pos": se.get("top_pos", [])[:2],
+                    "top_neg": se.get("top_neg", [])[:1],
                 }
             )
         atlas_visits[str(v)] = {
@@ -1095,11 +1121,14 @@ def export_webapp_bundle(
     }
 
     # 5. parity_and_controls.json
+    p0_gpu_par_path = p1_dir.parent / "part0" / "part0_parity_h100_vs_l4.json"
+    p0_gpu_parity = json.loads(p0_gpu_par_path.read_text()) if p0_gpu_par_path.exists() else None
     parity_bundle = {
         "schema_version": "1.0",
         "model_id": MODEL_ID,
         "part0_smoke_and_closure": p0_smoke,
         "nvfp4_vs_eager_bf16_parity": p0_parity,
+        "nvfp4_h100_vs_l4_parity": p0_gpu_parity,
         "polysemy_controls": p1["polysemy"],
         "null_cross_prompt_baseline_48v": [
             {"visit": r["visit"], "null_jaccard": r["null_cross_prompt_jaccard"], "null_cos": r["null_cross_prompt_cos"]}

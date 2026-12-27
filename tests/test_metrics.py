@@ -96,12 +96,19 @@ def test_bh_fdr_exact() -> None:
 
 
 def test_pass_specialization_and_handoff() -> None:
-    counts = np.array([[100, 100, 100], [300, 0, 0]])
-    res = pass_specialization_stats(counts, total_tokens=1000)
+    counts = np.array([[100, 100, 100], [300, 0, 0], [50000, 0, 0]])
+    res = pass_specialization_stats(counts, total_tokens=77069)
     assert res["chi2_stat"][0] == pytest.approx(0.0)
     assert res["p_value"][0] == pytest.approx(1.0)
     assert res["p_value"][1] < 1e-50
     assert res["dominant_pass"][1] == 0
+    # Extreme chi2 must not underflow p_value to exact 0.0 and must carry finite exact log10_p_value
+    assert res["p_value"][2] > 0.0
+    assert math.isfinite(float(res["log10_p_value"][2]))
+    assert res["log10_p_value"][2] == pytest.approx(-float(res["chi2_stat"][2]) / (2.0 * math.log(10.0)))
+    assert res["log10_p_value"][2] < -1000.0
+    q = benjamini_hochberg(res["p_value"])
+    assert q[2] > 0.0
 
     hc = np.array([[80, 20], [10, 90]])
     src = np.array([100, 100])

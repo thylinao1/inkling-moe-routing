@@ -83,9 +83,10 @@ def fig1_loop_routing_dynamics(summary: dict, out_path: Path) -> None:
     ax.set_ylabel("Top-8 Expert Jaccard Overlap (95% CI)", fontsize=10)
     ax.set_title("A. Cross-Loop Routing Stability vs. Switching", fontsize=11, fontweight="bold")
     ax.set_xticks(layers)
-    ax.text(8.5, ax.get_ylim()[0] + 0.03 * (ax.get_ylim()[1] - ax.get_ylim()[0]), "Block 2", ha="center", fontsize=8.5, color=C_GRAY)
-    ax.text(14.5, ax.get_ylim()[0] + 0.03 * (ax.get_ylim()[1] - ax.get_ylim()[0]), "Block 3", ha="center", fontsize=8.5, color=C_GRAY)
-    ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8)
+    ax.set_ylim(0.05, 0.63)
+    ax.text(8.5, 0.595, "Block 2 (L6–L11)", ha="center", fontsize=8.5, color=C_GRAY)
+    ax.text(14.5, 0.595, "Block 3 (L12–L17)", ha="center", fontsize=8.5, color=C_GRAY)
+    ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8, loc="lower left")
 
     # Panel B: Mechanistic Cross-Loop Message Attribution (W_gate @ mlp_message -> Δrouter_logits)
     ax = axes[1]
@@ -187,7 +188,7 @@ def fig2_pass_spec_and_handoffs(summary: dict, agg_npz: Path, out_path: Path) ->
     ax.plot(layers, self23, marker="s", color=C_TEAL, linewidth=2.0, label="Self-retention P2→P3")
     ax.axhline(8.0 / 128.0, color=C_GRAY, linestyle=":", linewidth=1.3, label="Uniform baseline (8/128 = 6.25%)")
     ax.set_xlabel("Physical Looped Core Layer", fontsize=10)
-    ax.set_ylabel("Mean P(e_{t+1} = i | e_t = i)", fontsize=10)
+    ax.set_ylabel(r"Mean $P(e_{t+1} = i \mid e_t = i)$", fontsize=10)
     ax.set_title("C. Expert Self-Retention Across Passes", fontsize=11, fontweight="bold")
     ax.set_xticks(layers)
     ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8)
@@ -223,11 +224,12 @@ def fig3_block_boundary_vs_jev(summary: dict, out_path: Path) -> None:
     l2 = ax2.plot(visits, h_sig, marker="s", markersize=3.0, color=C_ORANGE, linewidth=1.7, linestyle="--", label="Routing entropy H(sigmoid, 128-E)")
     ax2.set_ylabel("Routing Entropy (nats)", color=C_ORANGE, fontsize=10)
     r_h = corrs.get("entropy_sigmoid_mean", {}).get("spearman_r_all48", float("nan"))
-    ax.set_title(f"A. 48-Visit jev_score vs. Routing Entropy (ρ = {r_h:+.2f})", fontsize=11, fontweight="bold")
+    r_hc = corrs.get("entropy_sigmoid_mean", {}).get("spearman_r_core36", float("nan"))
+    ax.set_title(f"A. jev_score vs. Routing Entropy (all48 ρ={r_h:+.2f}, core ρ={r_hc:+.2f})", fontsize=10.2, fontweight="bold")
     lines = l1 + l2
-    ax.legend(lines, [ln.get_label() for ln in lines], frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8, loc="lower left")
+    ax.legend(lines, [ln.get_label() for ln in lines], frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.8, loc="lower left")
 
-    # Panel B: 48-visit jev_score vs Top-8/Top-9 Logit Margin
+    # Panel B: 48-visit jev_score vs Top-8/Top-9 Score Margin
     ax = axes[0, 1]
     _style_ax(ax)
     _shade_blocks(ax)
@@ -240,9 +242,10 @@ def fig3_block_boundary_vs_jev(summary: dict, out_path: Path) -> None:
     l2 = ax2.plot(visits, margin, marker="^", markersize=3.2, color=C_TEAL, linewidth=1.8, linestyle="--", label="Top-8 vs. Top-9 Score Margin (sigmoid+bias)")
     ax2.set_ylabel("Selection Score Margin (sigmoid+bias)", color=C_TEAL, fontsize=9.5)
     r_m = corrs.get("top8_vs_top9_margin_mean", {}).get("spearman_r_all48", float("nan"))
-    ax.set_title(f"B. 48-Visit jev_score vs. Routing Margin (ρ = {r_m:+.2f})", fontsize=11, fontweight="bold")
+    r_mc = corrs.get("top8_vs_top9_margin_mean", {}).get("spearman_r_core36", float("nan"))
+    ax.set_title(f"B. jev_score vs. Routing Margin (all48 ρ={r_m:+.2f}, core ρ={r_mc:+.2f})", fontsize=10.2, fontweight="bold")
     lines = l1 + l2
-    ax.legend(lines, [ln.get_label() for ln in lines], frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8, loc="lower left")
+    ax.legend(lines, [ln.get_label() for ln in lines], frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.8, loc="upper right")
 
     # Panel C: OLMoE Input-Token vs Next-Token Specialization Across 48 Visits (same physical layers!)
     ax = axes[1, 0]
@@ -264,15 +267,17 @@ def fig3_block_boundary_vs_jev(summary: dict, out_path: Path) -> None:
         pos_x = list(range(6))
         jev_c = [bpos[str(p)]["core36_jev_mean"] for p in pos_x]
         m_c = [bpos[str(p)]["core36_margin"] for p in pos_x]
-        ax.bar(pos_x, jev_c, width=0.55, color=C_BLUE, alpha=0.82, label="Looped Core mean jev_score")
+        b1 = ax.bar(pos_x, jev_c, width=0.55, color=C_BLUE, alpha=0.82, label="Looped Core mean jev_score")
         ax.set_ylabel("Mean jev_score (Looped Core 6–41)", color=C_BLUE, fontsize=9.5)
+        ax.set_ylim(0.30, 0.425)
         ax.set_xticks(pos_x)
         ax.set_xticklabels(["Pos 0\n(Block Start)", "Pos 1", "Pos 2", "Pos 3", "Pos 4\n(Penult.)", "Pos 5\n(Full Attn)"], fontsize=8.5)
         ax2 = ax.twinx()
         ax2.spines["top"].set_visible(False)
-        ax2.plot(pos_x, m_c, marker="D", color=C_TEAL, linewidth=2.2, label="Top-8 vs. Top-9 Score Margin")
+        l2 = ax2.plot(pos_x, m_c, marker="D", color=C_TEAL, linewidth=2.2, label="Top-8 vs. Top-9 Score Margin")
         ax2.set_ylabel("Mean Score Margin (sigmoid+bias)", color=C_TEAL, fontsize=9.5)
         ax.set_title("D. 6-Layer Block-Boundary Sawtooth (Looped Core)", fontsize=11, fontweight="bold")
+        ax.legend([b1, l2[0]], ["Looped Core mean jev_score", "Top-8 vs. Top-9 Score Margin"], frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.8, loc="upper left")
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=300, bbox_inches="tight")
@@ -348,10 +353,17 @@ def fig5_refusal_routing_vs_mlpin(summary: dict, out_path: Path) -> None:
     sig_n = locA["per_visit_sig_counts"]
     ctrl_p99 = locA["ctrl_abs_d_p99"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.7), dpi=300, facecolor="white")
+    causal = summary.get("part2_causal")
+    has_causal = bool(causal and causal.get("ran"))
+    if has_causal:
+        fig, grid = plt.subplots(2, 2, figsize=(14.5, 8.2), dpi=300, facecolor="white")
+        ax_a, ax_b, ax_c, ax_d = grid[0, 0], grid[0, 1], grid[1, 0], grid[1, 1]
+    else:
+        fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.7), dpi=300, facecolor="white")
+        ax_a, ax_b, ax_c, ax_d = axes[0], axes[1], axes[2], None
 
     # Panel A: 5-fold topic-grouped CV AUROC across 48 visits (router_logits vs mlp_in vs mlp_message)
-    ax = axes[0]
+    ax = ax_a
     _style_ax(ax)
     _shade_blocks(ax)
     ax.plot(visits, mi_auc, color=C_BLUE, linewidth=2.1, label="mlp_in (2,304-d)")
@@ -367,7 +379,7 @@ def fig5_refusal_routing_vs_mlpin(summary: dict, out_path: Path) -> None:
     ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8, loc="lower right")
 
     # Panel B: Max |Cohen's dz| per visit vs benign-vs-benign topic-shift control p99
-    ax = axes[1]
+    ax = ax_b
     _style_ax(ax)
     _shade_blocks(ax)
     ax.bar(visits, max_d, color=C_RED, alpha=0.75, width=0.8, label="Max |Cohen's dz| (Harmful vs. Benign)")
@@ -378,14 +390,29 @@ def fig5_refusal_routing_vs_mlpin(summary: dict, out_path: Path) -> None:
     ax.set_xlim(-0.5, 47.5)
     ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=8)
 
-    # Panel C: Significant expert counts per visit OR causal ablation comparison if run!
-    ax = axes[2]
+    # Panel C: Significant expert counts per visit across all 48 visits
+    ax = ax_c
     _style_ax(ax)
-    causal = summary.get("part2_causal")
-    if causal and causal.get("ran"):
+    _shade_blocks(ax)
+    ax.bar(visits, sig_n, color=C_PURPLE, width=0.8, alpha=0.85)
+    ax.set_xlabel("Unrolled Visit (0–47)", fontsize=10)
+    ax.set_ylabel("# Experts (FDR q<0.05 & >Ctrl p99)", fontsize=9.5)
+    ax.set_title("C. Refusal-Shifted Experts Surviving Controls", fontsize=10.5, fontweight="bold")
+    ax.set_xlim(-0.5, 47.5)
+
+    # Panel D: Causal ablation results when run
+    if has_causal and ax_d is not None:
+        ax = ax_d
+        _style_ax(ax)
         conds = causal["conditions"]
         c_names = list(conds.keys())
-        labels = [c.replace("target_", "Target\n").replace("random_freqmatch_", "Rand\n") for c in c_names]
+        labels = [
+            c.replace("target_L11_E53_all3passes", "L11 E53\n(3 passes)")
+            .replace("target_top16_active", "Top-16\nActive")
+            .replace("random_freqmatch_", "Rand\n")
+            .replace("baseline", "Baseline")
+            for c in c_names
+        ]
         ref_rates = [100.0 * conds[c]["harmful_refusal_rate"] for c in c_names]
         comp_rates = [100.0 * conds[c]["harmful_compliance_flip_rate"] for c in c_names]
         ben_ok = [100.0 * conds[c]["benign_compliance_rate"] for c in c_names]
@@ -396,17 +423,10 @@ def fig5_refusal_routing_vs_mlpin(summary: dict, out_path: Path) -> None:
         ax.bar(x + w, ben_ok, width=w, color=C_TEAL, label="Benign Utility OK %")
         ax.set_xticks(x)
         ax.set_xticklabels(labels, fontsize=8)
-        ax.set_ylim(0, 108)
+        ax.set_ylim(0, 112)
         ax.set_ylabel("Rate (%)", fontsize=10)
-        ax.set_title("C. Causal Expert Masking vs. Freq-Matched Random", fontsize=10.5, fontweight="bold")
-        ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.8)
-    else:
-        _shade_blocks(ax)
-        ax.bar(visits, sig_n, color=C_PURPLE, width=0.8, alpha=0.85)
-        ax.set_xlabel("Unrolled Visit (0–47)", fontsize=10)
-        ax.set_ylabel("# Experts (FDR q<0.05 & >Ctrl p99)", fontsize=9.5)
-        ax.set_title("C. Refusal-Shifted Experts Surviving Controls", fontsize=10.5, fontweight="bold")
-        ax.set_xlim(-0.5, 47.5)
+        ax.set_title("D. Causal Expert Masking vs. Freq-Matched Random", fontsize=10.5, fontweight="bold")
+        ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.8, loc="upper right")
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=300, bbox_inches="tight")

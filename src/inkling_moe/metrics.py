@@ -137,6 +137,8 @@ def benjamini_hochberg(p_values: np.ndarray) -> np.ndarray:
     q_ranked = ranked * (m / ranks)
     q_ranked = np.minimum.accumulate(q_ranked[::-1])[::-1]
     q_ranked = np.clip(q_ranked, 0.0, 1.0)
+    # Preserve strictly positive float64 floor for non-zero inputs so extreme chi2/Wilcoxon q-values never serialize as exact 0.0
+    q_ranked = np.where(ranked > 0.0, np.maximum(q_ranked, 1e-300), q_ranked)
     q_flat = np.empty_like(flat)
     q_flat[order] = q_ranked
     return q_flat.reshape(p_orig.shape)
@@ -184,7 +186,10 @@ def pass_specialization_stats(
     chi2_sel = np.where(valid, (c - exp_sel) ** 2 / np.maximum(exp_sel, EPS), 0.0)
     chi2_not = np.where(valid, (not_c - exp_not) ** 2 / np.maximum(exp_not, EPS), 0.0)
     chi2_stat = np.sum(chi2_sel + chi2_not, axis=-1)
-    p_value = np.where(n_sel > 0, stats.chi2.sf(chi2_stat, df=2), 1.0)
+    # Exact closed-form survival function for chi2(df=2): P(X >= x) = exp(-x / 2), so log10(p) = -x / (2 * ln(10))
+    # avoids SciPy logsf() returning -inf when sf(x) underflows IEEE-754 float64 (~x > 1490).
+    log10_p_value = np.where(n_sel > 0, -chi2_stat / (2.0 * math.log(10.0)), 0.0)
+    p_value = np.where(n_sel > 0, np.maximum(np.exp(np.maximum(-0.5 * chi2_stat, -745.0)), 1e-300), 1.0)
     dominant_pass = np.argmax(c, axis=-1).astype(np.int64)
     return {
         "rates": rates,
@@ -192,6 +197,7 @@ def pass_specialization_stats(
         "js_spec": js_spec,
         "chi2_stat": chi2_stat,
         "p_value": p_value,
+        "log10_p_value": log10_p_value,
         "dominant_pass": dominant_pass,
     }
 
