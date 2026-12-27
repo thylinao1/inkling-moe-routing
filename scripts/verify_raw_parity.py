@@ -123,6 +123,21 @@ def main() -> None:
             assert int(np.sum(eff["q_value"] < 0.05)) == p2_bundle["locus_a_verified"]["n_fdr_lt_005"]
             print(f"[Parity] Part 2 verified refusal stats PASSED (n_pairs={len(vp)}, max|dz|={float(np.max(np.abs(eff['cohens_dz']))):.3f})")
 
+    # 5. Independent verification of Part 2 causal ablation invariants & bundle parity
+    p2_causal_path = args.raw_dir / "part2" / "part2_causal_ablation.json"
+    if p2_causal_path.exists():
+        raw_c = json.loads(p2_causal_path.read_text())
+        bnd_c = bundles["refusal_diffs.json"].get("causal_verification")
+        assert bnd_c is not None and bnd_c.get("ran") is True
+        assert raw_c["restored_exact_after_clear"] is True
+        assert bnd_c["restored_exact_after_clear"] is True
+        for cname, cond in raw_c["conditions"].items():
+            assert cond["mask_leak_hits"] == 0, f"Mask leak in {cname}"
+            assert cond["earlier_pass_mismatches"] == 0, f"Earlier-pass mismatch in {cname}"
+            assert bnd_c["conditions"][cname]["harmful_counts"] == cond["harmful_counts"]
+            assert bnd_c["conditions"][cname]["benign_counts"] == cond["benign_counts"]
+        print(f"[Parity] Part 2 causal ablation invariants & bundle parity PASSED ({len(raw_c['conditions'])} conditions)")
+
     print("[Parity] ALL RAW-ARTIFACT PARITY & INVARIANT CHECKS PASSED!")
 
 

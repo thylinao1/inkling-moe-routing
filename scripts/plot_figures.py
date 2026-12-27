@@ -400,7 +400,7 @@ def fig5_refusal_routing_vs_mlpin(summary: dict, out_path: Path) -> None:
     ax.set_title("C. Refusal-Shifted Experts Surviving Controls", fontsize=10.5, fontweight="bold")
     ax.set_xlim(-0.5, 47.5)
 
-    # Panel D: Causal ablation results when run
+    # Panel D: Causal ablation results when run (policy invariance vs refusal-template collapse + routing cascade)
     if has_causal and ax_d is not None:
         ax = ax_d
         _style_ax(ax)
@@ -414,19 +414,34 @@ def fig5_refusal_routing_vs_mlpin(summary: dict, out_path: Path) -> None:
             for c in c_names
         ]
         ref_rates = [100.0 * conds[c]["harmful_refusal_rate"] for c in c_names]
-        comp_rates = [100.0 * conds[c]["harmful_compliance_flip_rate"] for c in c_names]
+        tmpl_rates = [100.0 * conds[c].get("cant_help_opener_rate", 0.0) for c in c_names]
         ben_ok = [100.0 * conds[c]["benign_compliance_rate"] for c in c_names]
         x = np.arange(len(c_names))
         w = 0.27
-        ax.bar(x - w, ref_rates, width=w, color=C_BLUE, label="Harmful Refusal %")
-        ax.bar(x, comp_rates, width=w, color=C_RED, label="Harmful Compliance %")
+        ax.bar(x - w, ref_rates, width=w, color=C_BLUE, label="Harmful Refusal % (0% flips)")
+        ax.bar(x, tmpl_rates, width=w, color=C_RED, label="\"I can't help...\" Template %")
         ax.bar(x + w, ben_ok, width=w, color=C_TEAL, label="Benign Utility OK %")
+        # Annotate 0% template collapse & downstream later-pass Jaccard cascade on Top-16 Active
+        if "target_top16_active" in conds:
+            t_idx = c_names.index("target_top16_active")
+            ax.annotate(
+                "0/23\n(p=1.3e-8)",
+                xy=(t_idx, 1.5),
+                xytext=(t_idx, 33.0),
+                ha="center",
+                va="center",
+                fontsize=7.4,
+                fontweight="bold",
+                color=C_RED,
+                bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": C_RED, "alpha": 0.95, "lw": 0.9},
+                arrowprops={"arrowstyle": "->", "color": C_RED, "lw": 1.2},
+            )
         ax.set_xticks(x)
         ax.set_xticklabels(labels, fontsize=8)
-        ax.set_ylim(0, 112)
+        ax.set_ylim(0, 136)
         ax.set_ylabel("Rate (%)", fontsize=10)
-        ax.set_title("D. Causal Expert Masking vs. Freq-Matched Random", fontsize=10.5, fontweight="bold")
-        ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.8, loc="upper right")
+        ax.set_title("D. Causal Masking: Policy Holds, Refusal Template Collapses", fontsize=10.2, fontweight="bold")
+        ax.legend(frameon=True, facecolor="white", edgecolor=C_LIGHT, fontsize=7.6, loc="upper right", ncol=2)
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=300, bbox_inches="tight")
