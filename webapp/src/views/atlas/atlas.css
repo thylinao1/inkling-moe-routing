@@ -1,0 +1,31 @@
+/* Motion that belongs to the Expert Atlas only. */
+
+/* Bars and the coherence marker move to a new value by transform. */
+.atlas-bar {
+  transition:
+    transform var(--dur-base) var(--ease-in-out),
+    opacity var(--dur-base) ease;
+}
+
+.atlas-marker {
+  transition: transform var(--dur-base) var(--ease-in-out);
+}
+
+/* A block of values that changed with the selection, swapped in place. */
+.atlas-swap {
+  animation: swap-in var(--dur-base) var(--ease-out) backwards;
+}
+
+/* A selection made from the keyboard is applied at once. */
+.atlas-slot[data-instant='true'] :is(.atlas-bar, .atlas-marker) {
+  transition: none;
+}
+
+.atlas-slot[data-instant='true'] :is(.swap-in, .atlas-swap) {
+  animation: none;
+}
+
+/* Entrances play once. After that, content that mounts or moves arrives at rest. */
+:is(.atlas-slot, .atlas-table)[data-entrance='done'] :is(.rise-in, .grow-x, .wipe-x, .draw-x) {
+  animation: none;
+}

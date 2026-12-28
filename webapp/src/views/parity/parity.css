@@ -1,0 +1,9 @@
+/*
+  The wrapper of each block carries the stagger of the panel's entrance in --i and --rise-delay.
+  Both would be inherited by anything inside that rises later (a disclosure that is opened, for
+  example), so the pane itself starts again from zero.
+*/
+.parity-arrive > * {
+  --i: 0;
+  --rise-delay: 0ms;
+}

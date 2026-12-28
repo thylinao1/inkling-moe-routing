@@ -1,0 +1,12 @@
+/* Refusal Diffs view. Text that is replaced when the prompt or the condition changes is swapped in
+   place: opacity and a few pixels of travel, so the other columns stay still. */
+.refusal-swap {
+  animation: refusal-swap 220ms var(--ease-out) backwards;
+}
+
+@keyframes refusal-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

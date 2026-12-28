@@ -1,0 +1,583 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. The palette is the Tailwind v3 hex palette that Neuronpedia is built on, declared
+  here so utilities such as text-slate-600 resolve to the same values as on neuronpedia.org.
+  Colour roles (also exported for SVG marks in src/lib/colors.ts):
+    sky      accent, and pass 1
+    indigo   pass 2
+    amber    pass 3
+    slate    structure, prelude and coda
+    emerald  explanation score above the median, positive
+    rose/red explanation score below the median, refusal
+*/
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Neuronpedia sets its data text in the platform mono, so that leads. JetBrains Mono is the
+     fallback where no platform mono is installed. */
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'JetBrains Mono Variable', 'Liberation Mono', monospace;
+
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-sky-700: #0369a1;
+  --color-sky-800: #075985;
+
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-300: #a5b4fc;
+  --color-indigo-400: #818cf8;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #fb7185;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+
+  --color-teal-50: #f0fdfa;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+
+  /* Type scale: 10, 11, 12 (text-xs), 13, 14 (text-sm), 16, 20, 24 */
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 0.875rem;
+  --text-mini: 0.6875rem;
+  --text-mini--line-height: 1rem;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.25rem;
+
+  /* Depth. shadow-panel is the card shadow on neuronpedia.org. */
+  --shadow-panel: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-lift: 0 6px 16px -4px rgb(15 23 42 / 0.12), 0 2px 5px -2px rgb(15 23 42 / 0.08);
+  --shadow-pop: 0 14px 34px -10px rgb(15 23 42 / 0.22), 0 3px 8px -3px rgb(15 23 42 / 0.1);
+
+  /*
+    Motion. Three curves:
+      ease-out     things that enter, or answer a press
+      ease-in-out  things that move or morph while staying on screen
+      ease-drawer  the slide-over panel
+  */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --dur-press: 140ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-reveal: 560ms;
+  --dur-draw: 1100ms;
+  /* Height of the fixed top bar (48px) plus the context band (36px). */
+  --shell-top: 84px;
+}
+
+@layer base {
+  /* Tailwind 4 defaults borders to currentColor. Every hairline here is slate-200. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-slate-200);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-synthesis: none;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--color-slate-50);
+    color: var(--color-slate-800);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* Inter: open digits and a flat-topped 3 read better in dense numeric text. */
+    font-feature-settings: 'cv11', 'calt';
+  }
+
+  ::selection {
+    background: var(--color-sky-100);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sky-600);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='radio'],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  svg text {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Mono with tabular figures: token chips, coordinates, expert and unit tags, and every number. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Neuronpedia pane label: 10px uppercase slate-400. */
+@utility micro-label {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-slate-500);
+}
+
+/* Quiet scrollbars for panes that scroll inside a card. */
+@utility scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-300) transparent;
+}
+
+/* Colour, press and focus feedback for anything that can be pressed. */
+@utility tx {
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    opacity var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+/* A pressable surface gives a little under the pointer. */
+@utility press {
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Reveals                                                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+/*
+  One attribute drives every entrance: data-reveal="pending" until the element has scrolled into
+  view, then "shown". Without the attribute, or without JavaScript, everything is visible, so no
+  content can stay hidden by mistake.
+*/
+.reveal {
+  transition:
+    opacity var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms),
+    transform calc(var(--dur-reveal) + 120ms) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.reveal[data-reveal='pending'] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* Marks inside a pending region wait with their first frame showing. */
+[data-reveal='pending'] :is(.draw-x, .cell-in, .grow-x, .grow-y, .wipe-x, .rise-in) {
+  animation-play-state: paused;
+}
+
+/* A line is drawn from the first visit to the last. The clip is dropped once it has run. */
+.draw-x {
+  animation: draw-x var(--dur-draw) var(--ease-in-out) var(--draw-delay, 0ms) backwards;
+}
+
+@keyframes draw-x {
+  from {
+    clip-path: inset(-16px 100% -16px -16px);
+  }
+  to {
+    clip-path: inset(-16px -16px -16px -16px);
+  }
+}
+
+/* The 48 cells of a visit rail arrive in visit order. --i is the visit index. */
+.cell-in {
+  animation: cell-in 380ms var(--ease-out) calc(var(--i, 0) * 9ms + var(--draw-delay, 0ms)) backwards;
+}
+
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+/* Bars grow out of their axis. The keyframes have no end state, so a bar lands on its own size. */
+.grow-x {
+  transform-origin: var(--grow-origin, left) center;
+  animation: grow-x 720ms var(--ease-out) var(--grow-delay, 0ms) backwards;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.grow-y {
+  transform-box: fill-box;
+  transform-origin: center var(--grow-origin, bottom);
+  animation: grow-y 620ms var(--ease-out) calc(var(--i, 0) * 7ms + var(--grow-delay, 0ms)) backwards;
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* A segmented bar is wiped in from the left as one piece. */
+.wipe-x {
+  animation: wipe-x 720ms var(--ease-out) var(--grow-delay, 0ms) backwards;
+}
+
+@keyframes wipe-x {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+/* Small parts that follow their container in: legends, notes, list rows. --i staggers them. */
+.rise-in {
+  animation: rise-in 420ms var(--ease-out) calc(var(--i, 0) * 45ms + var(--rise-delay, 0ms)) backwards;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A value that changed is swapped in place, with a short blur so the two values read as one. */
+.swap-in {
+  display: inline-block;
+  animation: swap-in 240ms var(--ease-out) backwards;
+}
+
+div.swap-in {
+  display: block;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.28em);
+    filter: blur(2px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.fade-in {
+  animation: fade-in 160ms ease backwards;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Charts                                                                                      */
+/* ------------------------------------------------------------------------------------------ */
+
+/* Lines and dots glide to their new shape when the plotted metric changes. */
+.chart-morph {
+  transition:
+    d var(--dur-base) var(--ease-in-out),
+    cx var(--dur-base) var(--ease-in-out),
+    cy var(--dur-base) var(--ease-in-out),
+    r 120ms var(--ease-out),
+    fill 120ms ease;
+}
+
+/* The hover column and its card follow the pointer instead of jumping from visit to visit. */
+/* Bars keep their element when a value changes, so the change is a short move and not a new entrance. */
+.chart-bar {
+  transition:
+    y var(--dur-base) var(--ease-in-out),
+    height var(--dur-base) var(--ease-in-out),
+    opacity 120ms ease;
+}
+
+.meter-fill {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.glide {
+  transition: transform 110ms var(--ease-out);
+}
+
+/* A change made from the keyboard is applied at once. */
+[data-input='keyboard'] :is(.chart-morph, .chart-bar, .meter-fill, .slide-fill, .glide) {
+  transition: none;
+}
+
+.glide[data-instant='true'] {
+  transition: none;
+}
+
+.hover-card {
+  transition:
+    transform 140ms var(--ease-out),
+    opacity 120ms ease;
+}
+
+@starting-style {
+  .hover-card {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Sliding selection                                                                           */
+/* ------------------------------------------------------------------------------------------ */
+
+/* The fill behind the chosen pill, tab or segment. It is one layer clipped to the chosen item. */
+.slide-fill {
+  transition: clip-path var(--dur-base) var(--ease-out);
+}
+
+.slide-fill[data-instant='true'] {
+  transition: none;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Tooltip, drawer                                                                             */
+/* ------------------------------------------------------------------------------------------ */
+
+.tip {
+  transition:
+    opacity 125ms var(--ease-out),
+    transform 125ms var(--ease-out);
+}
+
+@starting-style {
+  .tip {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.tip[data-instant='true'] {
+  transition: none;
+}
+
+.drawer-panel {
+  transition: transform 460ms var(--ease-drawer);
+}
+
+@starting-style {
+  .drawer-panel {
+    transform: translateX(100%);
+  }
+}
+
+/* Leaving is quicker than arriving. */
+.drawer-panel[data-state='closing'] {
+  transform: translateX(100%);
+  transition: transform 240ms var(--ease-out);
+}
+
+.drawer-backdrop {
+  transition: opacity 280ms ease;
+}
+
+@starting-style {
+  .drawer-backdrop {
+    opacity: 0;
+  }
+}
+
+.drawer-backdrop[data-state='closing'] {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Shell                                                                                       */
+/* ------------------------------------------------------------------------------------------ */
+
+[data-section] {
+  scroll-margin-top: calc(var(--shell-top) + 16px);
+}
+
+/* Reading position, drawn by the scroll position itself where the browser supports it. */
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    /* At rest the line is empty. A page too short to scroll has no timeline and stays that way. */
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes scroll-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/*
+  Changing view cross-fades the page. The top bar keeps its own layer and is never replaced by a
+  snapshot, so the selection can slide inside it while the page changes below.
+*/
+.shell-bar {
+  view-transition-name: shell-bar;
+}
+
+::view-transition-group(shell-bar) {
+  animation: none;
+}
+
+::view-transition-old(shell-bar) {
+  display: none;
+}
+
+::view-transition-new(shell-bar) {
+  animation: none;
+}
+
+::view-transition-old(root) {
+  animation: view-out 150ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: view-in 340ms var(--ease-out) both;
+}
+
+@keyframes view-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Reduced motion: nothing moves. Colour and opacity still change, quickly.                    */
+/* ------------------------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, opacity, box-shadow, fill, stroke !important;
+    transition-duration: 80ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal[data-reveal='pending'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .press:active {
+    transform: none;
+  }
+
+  .drawer-panel[data-state='closing'] {
+    transform: none;
+    opacity: 0;
+  }
+
+  @starting-style {
+    .drawer-panel {
+      transform: none;
+      opacity: 0;
+    }
+
+    .tip {
+      transform: none;
+    }
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

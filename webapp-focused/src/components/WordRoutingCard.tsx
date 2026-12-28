@@ -88,6 +88,20 @@ export function WordRoutingCard({ traces, moeIndex, onJumpToExpert }: WordRoutin
   const visits = coreVisitsOf(layer)
   const layerIdx = layer - 6
 
+  const { minChurn, maxChurn } = useMemo(() => {
+    let lo = Infinity
+    let hi = -Infinity
+    for (const tr of safeGroup.traces) {
+      const row = tr.core_jaccard_p2_p3[layerIdx]
+      for (let i = 0; i < tr.tokens.length; i += 1) {
+        const c = 1 - row[i]
+        if (c < lo) lo = c
+        if (c > hi) hi = c
+      }
+    }
+    return { minChurn: Number.isFinite(lo) ? lo : 0, maxChurn: Number.isFinite(hi) ? hi : 1 }
+  }, [safeGroup.traces, layerIdx])
+
   const columns = useMemo(() => {
     const weights = hasWeights(activeTrace) ? activeTrace.expert_weights : null
     return visits.map((v, passIdx) => {
@@ -183,8 +197,15 @@ export function WordRoutingCard({ traces, moeIndex, onJumpToExpert }: WordRoutin
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-slate-500">
-          <span className="rounded bg-amber-200/70 px-1 py-0.5 text-slate-800">Amber tint</span> = larger expert switch from Pass 2 to Pass 3
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+          <span>Pass 2→3 switch:</span>
+          <span className="num text-[10px] text-slate-500">{Math.round(minChurn * 100)}%</span>
+          <span
+            aria-hidden
+            className="inline-block h-2.5 w-14 rounded border border-amber-300/80"
+            style={{ background: 'linear-gradient(to right, rgba(245, 158, 11, 0), rgba(245, 158, 11, 0.78))' }}
+          />
+          <span className="num text-[10px] font-medium text-amber-900">{Math.round(maxChurn * 100)}%</span>
         </span>
       </div>
 
@@ -209,22 +230,32 @@ export function WordRoutingCard({ traces, moeIndex, onJumpToExpert }: WordRoutin
                   const isSelected = safeSide === rSide && selectedTok === i
                   const isMarked = markedPos === i
                   const churn = 1 - trace.core_jaccard_p2_p3[layerIdx][i]
-                  const tintAlpha = Math.max(0, Math.min(0.28, churn * 0.3))
+                  const norm = maxChurn > minChurn + 0.005 ? (churn - minChurn) / (maxChurn - minChurn) : churn
+                  const strength = norm <= 0.12 ? 0 : Math.pow((norm - 0.12) / 0.88, 1.15)
+                  const tintAlpha = strength * 0.78
                   return (
                     <button
                       key={i}
                       type="button"
+                      title={`Pass 2 to Pass 3 expert switch at L${layer}: ${Math.round(churn * 100)}%`}
                       onClick={() => {
                         setSide(rSide)
                         setTokenIdx(i)
                       }}
-                      style={!isSelected ? { backgroundColor: `rgba(217, 119, 6, ${tintAlpha.toFixed(2)})` } : undefined}
+                      style={
+                        !isSelected
+                          ? {
+                              backgroundColor: `rgba(245, 158, 11, ${tintAlpha.toFixed(2)})`,
+                              boxShadow: strength > 0.55 ? 'inset 0 0 0 1px rgba(217, 119, 6, 0.45)' : undefined,
+                            }
+                          : undefined
+                      }
                       className={`num rounded px-1.5 py-0.5 text-xs transition-colors ${
                         isSelected
                           ? 'bg-sky-700 font-semibold text-white ring-2 ring-sky-300'
                           : isMarked
-                            ? 'text-slate-900 underline decoration-slate-500 decoration-2 underline-offset-2 hover:bg-sky-100'
-                            : 'text-slate-800 hover:bg-sky-100'
+                            ? 'text-slate-950 underline decoration-slate-600 decoration-2 underline-offset-2 hover:bg-sky-100'
+                            : 'text-slate-900 hover:bg-sky-100'
                       }`}
                     >
                       {visibleToken(tok)}

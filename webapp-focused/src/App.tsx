@@ -112,14 +112,22 @@ export default function App() {
                 Static Zero-GPU Neuronpedia Module
               </span>
             </div>
-            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
-              Neuronpedia hosts all 7.08M neurons of Inkling 2 Mini across 48 unrolled visits, but not which experts the router activates. These static JSON modules add a routing overlay to the 48-layer looped diagram, a HeadVis-style explorer across all 6,144 expert-visits, and a drop-in expert card for every neuron dashboard.
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+              Neuronpedia hosts all 7.08M neurons of Inkling 2 Mini across 48 unrolled visits, and this feature also adds important insight into which experts the router activates. These static JSON modules add a routing overlay to the 48-layer looped diagram, a HeadVis-style explorer across all 6,144 expert-visits, and a drop-in expert card for every neuron dashboard.
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-600">
               <span className="num rounded-md border border-slate-200 bg-white px-2.5 py-1">24 layers → 48 visits (3 loop passes)</span>
               <span className="num rounded-md border border-slate-200 bg-white px-2.5 py-1">128 experts · top-8 per token · 6,144 expert-visits</span>
-              <span className="num rounded-md border border-slate-200 bg-white px-2.5 py-1">Static ~80 KB gzip/visit · 0 GPU infra</span>
+              <span className="num rounded-md border border-slate-200 bg-white px-2.5 py-1">
+                <strong className="font-semibold text-slate-800">V</strong> = visit (0 to 47) ·{' '}
+                <strong className="font-semibold text-slate-800">L</strong> = physical layer (0 to 23) ·{' '}
+                <strong className="font-semibold text-slate-800">P</strong> = loop pass (1 to 3) ·{' '}
+                <strong className="font-semibold text-slate-800">E</strong> = expert (0 to 127)
+              </span>
             </div>
+            <p className="mt-2 text-xs text-slate-500">
+              A visit is one step a token passes through: the 12 middle layers run 3 times with shared weights, turning 24 physical layers into 48 visits.
+            </p>
           </div>
         </div>
 

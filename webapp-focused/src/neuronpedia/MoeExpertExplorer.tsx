@@ -189,7 +189,7 @@ export function MoeExpertExplorer({
 }: MoeExpertExplorerProps) {
   const [query, setQuery] = useState('')
   const [metric, setMetric] = useState<ExpertMetricKey>('refusal_shifted')
-  const [topN, setTopN] = useState<number>(24)
+  const [topN, setTopN] = useState<number>(12)
   const [previewOpen, setPreviewOpen] = useState(false)
 
   const metricSpec = METRIC_SPECS.find((m) => m.key === metric) ?? METRIC_SPECS[0]

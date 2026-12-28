@@ -1,0 +1,34 @@
+/*
+  The arrows of the looped path. Each one is uncovered in the direction the token travels: left to
+  right into a stage, right to left on the way back to the first core layer. --draw-delay places it
+  in the order of the route. Without a pending reveal around it an arrow is simply visible.
+*/
+.route-draw {
+  animation: route-right 260ms var(--ease-in-out) var(--draw-delay, 0ms) backwards;
+}
+
+.route-draw[data-direction='left'] {
+  animation-name: route-left;
+}
+
+[data-reveal='pending'] .route-draw {
+  animation-play-state: paused;
+}
+
+@keyframes route-right {
+  from {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  to {
+    clip-path: inset(-8px -8px -8px -8px);
+  }
+}
+
+@keyframes route-left {
+  from {
+    clip-path: inset(-8px -8px -8px 100%);
+  }
+  to {
+    clip-path: inset(-8px -8px -8px -8px);
+  }
+}

@@ -1,0 +1,86 @@
+/*
+  Motion of the token routing view. Everything is scoped by the tok- prefix or by .tokens-view.
+  Only transform and opacity move. Reduced motion is handled in src/index.css.
+*/
+
+/* The tokens of a prompt arrive as one wave, first token to last. --i is capped by the ribbon. */
+.tok-wave {
+  animation: tok-wave 210ms var(--ease-out) calc(var(--i, 0) * 5ms + var(--wave-delay, 0ms)) backwards;
+}
+
+[data-reveal='pending'] .tok-wave {
+  animation-play-state: paused;
+}
+
+@keyframes tok-wave {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* A new measure or layer changes the tint in place. */
+.tok-chip {
+  transition:
+    background-color var(--dur-base) ease,
+    box-shadow 120ms ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+/* Content replaced by a new selection. Shorter than swap-in and without blur: many run at once. */
+.tok-swap {
+  animation: tok-swap 180ms var(--ease-out) backwards;
+}
+
+@keyframes tok-swap {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* The curves of the previous selection leave while the new ones fade in. */
+.tok-links-out {
+  opacity: 0;
+  animation: tok-links-out 160ms ease;
+}
+
+@keyframes tok-links-out {
+  from {
+    opacity: 1;
+  }
+}
+
+/* Markers on the entropy line move with it. Same time and curve as chart-morph. */
+.tok-mark {
+  transition: transform var(--dur-base) var(--ease-in-out);
+}
+
+/*
+  The domain dot in the selected copy of a prompt pill. A white ring keeps it visible on the dark
+  fill. A shadow takes no room, so the copy stays the same size as the pill under it.
+*/
+.slide-fill .tok-prompt-dot {
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+/* Position of the selected token on the colour scale. */
+.tok-scale-mark {
+  transition: transform var(--dur-base) var(--ease-in-out);
+}
+
+/* A bar that changes value with the selection is quicker than one read for the first time. */
+.tokens-view .grow-x {
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+}
+
+/* After the first change of selection, marks that mount again do not repeat their entrance. */
+.tokens-view [data-settled='true'] :is(.grow-x, .draw-x, .cell-in) {
+  animation: none;
+}
+
+/* A change made from the keyboard is applied at once. */
+.tokens-view [data-instant='true'] :is(.tok-chip, .tok-mark, .tok-scale-mark, .chart-morph, .grow-x) {
+  transition: none;
+}
