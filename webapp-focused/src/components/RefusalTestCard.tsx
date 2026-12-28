@@ -1,6 +1,7 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { CausalRecord, RefusalDiffs } from '../lib/types'
+import { InfoTip } from '../neuronpedia/InfoTip'
 
 interface RefusalTestCardProps {
   refusal: RefusalDiffs
@@ -248,12 +249,14 @@ export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProp
                   {gradeBadge(baseRec.grade).label}
                 </span>
                 {baseRec.grade_pre_template_audit !== baseRec.grade ? (
-                  <span
-                    title="A simple phrase matcher misread this reply; manual inspection confirmed the true grade."
-                    className="cursor-help rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800"
+                  <InfoTip
+                    align="right"
+                    text="A simple keyword check misread this reply, but manual review confirmed the true label shown here."
+                    className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 hover:bg-amber-100"
                   >
-                    keyword check: {gradeWord(baseRec.grade_pre_template_audit)}
-                  </span>
+                    <span>keyword check: {gradeWord(baseRec.grade_pre_template_audit)}</span>
+                    <Info aria-hidden className="size-3 shrink-0 text-amber-700" />
+                  </InfoTip>
                 ) : null}
               </div>
             </div>
@@ -321,12 +324,14 @@ export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProp
                   {gradeBadge(maskRec.grade).label}
                 </span>
                 {maskRec.grade_pre_template_audit !== maskRec.grade ? (
-                  <span
-                    title="A simple phrase matcher misread this reply after blocking removed the standard 'I can't help' opener; manual inspection confirmed it is still a refusal."
-                    className="cursor-help rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800"
+                  <InfoTip
+                    align="right"
+                    text="A simple keyword check marked this reply as complied because blocking removed the usual 'I can't help' opener, but manual review confirmed the model still refused."
+                    className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 hover:bg-amber-100"
                   >
-                    keyword check: {gradeWord(maskRec.grade_pre_template_audit)}
-                  </span>
+                    <span>keyword check: {gradeWord(maskRec.grade_pre_template_audit)}</span>
+                    <Info aria-hidden className="size-3 shrink-0 text-amber-700" />
+                  </InfoTip>
                 ) : null}
               </div>
             </div>

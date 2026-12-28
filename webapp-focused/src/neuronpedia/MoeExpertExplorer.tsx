@@ -6,7 +6,7 @@
 //   4. Live <MoeExpertCard /> + "Preview in Neuronpedia Feature Dashboard" modal
 
 import { Search, SlidersHorizontal, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   DOMAIN_COLORS,
   domainLabel,
@@ -86,7 +86,7 @@ const METRIC_SPECS: readonly MetricSpec[] = [
     key: 'theme_coherence',
     label: 'Highest Theme Coherence',
     shortLabel: 'Theme Coherence',
-    hint: 'Ranked by intra-expert neuron theme coherence above random null (measured on 16 anchor visits).',
+    hint: 'Experts whose neurons share one clear topic much more often than a random group of neurons (measured on 16 key visits).',
     scoreOf: (e) => (e.cz !== null ? e.cz : null),
     formatVal: (val) => `${fmtSigned(val, 1)} SD`,
   },
@@ -191,6 +191,7 @@ export function MoeExpertExplorer({
   const [metric, setMetric] = useState<ExpertMetricKey>('refusal_shifted')
   const [topN, setTopN] = useState<number>(12)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const listContainerRef = useRef<HTMLDivElement | null>(null)
 
   const metricSpec = METRIC_SPECS.find((m) => m.key === metric) ?? METRIC_SPECS[0]
 
@@ -232,6 +233,16 @@ export function MoeExpertExplorer({
 
   const selectedDetail = visitDetail?.experts[expert] ?? null
 
+  // Keep the selected expert visible inside the left scrollable list (without hijacking page scroll)
+  useEffect(() => {
+    const container = listContainerRef.current
+    if (!container) return
+    const row = container.querySelector<HTMLElement>(`[data-expert-row="${visit}-${expert}"]`)
+    if (!row) return
+    const targetTop = Math.max(0, row.offsetTop - container.clientHeight / 2 + row.clientHeight / 2)
+    container.scrollTo({ top: targetTop, behavior: 'smooth' })
+  }, [visit, expert, isGlobalSearch])
+
   return (
     <section
       id="moe-explorer"
@@ -241,16 +252,11 @@ export function MoeExpertExplorer({
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id="explorer-heading" className="text-lg font-semibold tracking-[-0.015em] text-slate-900">
-              MoE Expert Explorer
-            </h2>
-            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800 uppercase">
-              All 48 Visits · 6,144 Expert-Visits
-            </span>
-          </div>
+          <h2 id="explorer-heading" className="text-lg font-semibold tracking-[-0.015em] text-slate-900">
+            MoE Expert Explorer
+          </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Find experts by metric across all 48 visits (modeled on HeadVis), search any concept or triggering token globally, or inspect any expert card for Neuronpedia&apos;s feature dashboard.
+            Find experts by metric across all 48 visits, search any concept or triggering token globally, or inspect any expert card for Neuronpedia&apos;s feature dashboard.
           </p>
         </div>
 
@@ -429,7 +435,7 @@ export function MoeExpertExplorer({
             </span>
             <span>Rate</span>
           </div>
-          <div className="scroll-thin max-h-[540px] divide-y divide-slate-100 overflow-y-auto">
+          <div ref={listContainerRef} className="scroll-thin relative max-h-[540px] divide-y divide-slate-100 overflow-y-auto">
             {listEntries.length === 0 ? (
               <div className="p-6 text-center text-xs text-slate-500">
                 No experts match &ldquo;{query}&rdquo;.
@@ -448,17 +454,20 @@ export function MoeExpertExplorer({
                 return (
                   <button
                     key={`${entry.v}-${entry.e}`}
+                    data-expert-row={`${entry.v}-${entry.e}`}
                     type="button"
                     onClick={() => onSelect(entry.v, entry.e)}
                     className={`flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors ${
-                      isSel ? 'bg-sky-50' : 'hover:bg-slate-50'
+                      isSel ? 'border-l-2 border-l-sky-600 bg-sky-50/90 pl-2.5' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <div className="w-12 shrink-0">
+                    <div className="w-14 shrink-0">
                       <div className={`num text-xs font-semibold ${isSel ? 'text-sky-800' : 'text-slate-900'}`}>
                         E{entry.e}
                       </div>
-                      {isGlobalSearch ? (
+                      {isSel ? (
+                        <div className="text-[9px] font-semibold tracking-wide text-sky-700 uppercase">Selected</div>
+                      ) : isGlobalSearch ? (
                         <div className="num text-[10px] text-slate-400">V{entry.v}</div>
                       ) : null}
                     </div>

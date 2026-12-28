@@ -132,7 +132,10 @@ export function MoeExpertCard({
           </div>
 
           {/* 1-line verified summary */}
-          <p className="mt-1 text-sm font-medium text-slate-800">{detail.summary}</p>
+          <p className="mt-1.5 text-sm font-medium text-slate-800">
+            <span className="mr-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">Key topics:</span>
+            {detail.summary}
+          </p>
 
           <p className="mt-1 text-xs text-slate-600">
             Fires on <strong className="num text-slate-900">{fmtPct(detail.activation_rate, 2)}</strong> of tokens

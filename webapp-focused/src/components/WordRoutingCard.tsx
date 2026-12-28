@@ -1,7 +1,9 @@
+import { Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { coreVisitsOf, domainLabel, fmtNum, PASS_COLORS } from '../lib/data'
 import type { AnyTrace, PolysemyTrace, RefusalTrace, TokenTraces } from '../lib/types'
 import type { MoeExpertIndexEntry, MoeIndex48v } from '../neuronpedia'
+import { InfoTip } from '../neuronpedia/InfoTip'
 
 type TraceCategory = 'corpus' | 'polysemy' | 'refusal'
 type StageMode = 'loop' | 'prelude' | 'coda'
@@ -214,7 +216,7 @@ export function WordRoutingCard({ traces, moeIndex, onJumpToExpert }: WordRoutin
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
           <h2 id="routing-heading" className="text-lg font-semibold tracking-[-0.015em] text-slate-900">
-            Word-by-Word Routing Across All 3 Passes
+            Word-by-Word Routing
           </h2>
           <p className="mt-1 text-sm text-slate-600">
             Compare paired sentences side by side or click any individual word to see which 8 of 128 experts fire across the looped layers, Prelude, or Coda. Click any expert to open its full card above.
@@ -398,12 +400,19 @@ export function WordRoutingCard({ traces, moeIndex, onJumpToExpert }: WordRoutin
         </div>
 
         {polyOverlap && stage === 'loop' ? (
-          <div className="rounded-md bg-sky-50 px-2.5 py-1 text-xs text-sky-900">
-            Overlap between the two meanings at L{layer}:{' '}
-            <span className="num font-semibold">
-              P1 {fmtNum(polyOverlap[0], 2)} → P2 {fmtNum(polyOverlap[1], 2)} → P3 {fmtNum(polyOverlap[2], 2)}
+          <InfoTip
+            align="right"
+            text="Share of top-8 experts that both meanings use at this layer (1.00 means identical experts, 0.00 means no overlap). A drop from P1 to P3 means the model splits the two meanings onto different experts on later passes."
+            className="rounded-md bg-sky-50 px-2.5 py-1 text-xs text-sky-900 transition-colors hover:bg-sky-100"
+          >
+            <span>
+              Overlap between the two meanings at L{layer}:{' '}
+              <span className="num font-semibold">
+                P1 {fmtNum(polyOverlap[0], 2)} → P2 {fmtNum(polyOverlap[1], 2)} → P3 {fmtNum(polyOverlap[2], 2)}
+              </span>
             </span>
-          </div>
+            <Info aria-hidden className="size-3.5 shrink-0 text-sky-600" />
+          </InfoTip>
         ) : null}
       </div>
 

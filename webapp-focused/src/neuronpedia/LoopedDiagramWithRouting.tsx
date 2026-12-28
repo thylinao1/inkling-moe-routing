@@ -14,6 +14,7 @@ import {
   visitCoord,
   visitMeta,
 } from './format'
+import { InfoTip } from './InfoTip'
 import type { DiagramColorMode, MoeVisitSummary } from './types'
 
 const LAYERS_PER_BLOCK = 6
@@ -262,7 +263,7 @@ const COLOR_MODES: readonly { key: DiagramColorMode; label: string; description:
     key: 'entropy',
     label: 'Routing Spread',
     description:
-      'Average router entropy across 77,069 corpus tokens. Focused routing (green) rises inside each 6-layer block alongside higher explanation scores (Spearman rho -0.69 in the loop).',
+      'Shows how narrowly or broadly each visit spreads tokens across its 128 experts. Green means tokens focus on fewer experts, which tends to happen later in each 6-layer block where neurons are also easier to explain.',
   },
   {
     key: 'active_experts',
@@ -314,16 +315,26 @@ function BlockSawtoothInset({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span className="font-semibold text-slate-800">
-          6-layer block sawtooth (averaged across the 6 looped core blocks, rho −0.69)
+          Pattern inside each 6-layer block (averaged across the 6 looped blocks)
         </span>
         <div className="flex items-center gap-3 text-slate-600">
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1">
             <span className="inline-block h-0.5 w-3.5 bg-slate-900" />
-            Routing spread (drops)
+            <span>Routing spread (drops)</span>
+            <InfoTip
+              label="What is routing spread?"
+              align="right"
+              text="Measures how evenly tokens spread across all 128 experts at a visit. Lower means the router narrows down to fewer, more specialized experts."
+            />
           </span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-800">
+          <span className="inline-flex items-center gap-1 text-emerald-800">
             <span className="inline-block h-0.5 w-3.5 bg-emerald-600" />
-            Explanation score (rises)
+            <span>Explanation score (rises)</span>
+            <InfoTip
+              label="What is explanation score?"
+              align="right"
+              text="Neuronpedia's average accuracy score for automatic neuron descriptions at that visit. Higher means neurons have clearer, more predictable meanings."
+            />
           </span>
         </div>
       </div>
@@ -491,14 +502,9 @@ export function LoopedDiagramWithRouting({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id="diagram-heading" className="text-lg font-semibold tracking-[-0.015em] text-slate-900">
-              48-Layer Looped Diagram &amp; Routing Overlay
-            </h2>
-            <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800 uppercase">
-              Diagram Upgrade
-            </span>
-          </div>
+          <h2 id="diagram-heading" className="text-lg font-semibold tracking-[-0.015em] text-slate-900">
+            48-Layer Looped Diagram &amp; Routing Overlay
+          </h2>
           <p className="mt-1 text-sm text-slate-600">{activeModeMeta.description}</p>
         </div>
 
@@ -693,25 +699,57 @@ export function LoopedDiagramWithRouting({
             <span className="num rounded bg-sky-700 px-2 py-0.5 text-[11px] font-semibold text-white">
               {visitCoord(inspected.visit)}
             </span>
-            <span className="text-slate-500">
-              Block {inspected.unrolled_block}, step {inspected.pos_in_block + 1} of 6
-              {inspected.is_full_attention ? ' · Full attention' : ''}
+            <span className="inline-flex items-center gap-1 text-slate-500">
+              <span>
+                Block {inspected.unrolled_block}, step {inspected.pos_in_block + 1} of 6
+                {inspected.is_full_attention ? ' · Full attention' : ''}
+              </span>
+              <InfoTip
+                label="What is a 6-layer block?"
+                align="left"
+                text="Layers are grouped into 6-step blocks: steps 1 to 5 use local sliding-window attention and step 6 uses full attention across the whole prompt."
+              />
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-slate-700">
-            <span>
-              Explanation <strong className="num text-slate-900">{fmtNum(inspected.pooled_jev_mean, 3)}</strong>
+          <div className="flex flex-wrap items-center gap-3.5 text-slate-700">
+            <span className="inline-flex items-center gap-1">
+              <span>
+                Explanation <strong className="num text-slate-900">{fmtNum(inspected.pooled_jev_mean, 3)}</strong>
+              </span>
+              <InfoTip
+                label="What is Explanation?"
+                text="Average Neuronpedia explanation score across neurons in this visit. Higher means clearer, more predictable neuron descriptions."
+              />
             </span>
-            <span>
-              Spread <strong className="num text-slate-900">{fmtNum(inspected.entropy_sigmoid_mean, 2)}</strong>
+            <span className="inline-flex items-center gap-1">
+              <span>
+                Spread <strong className="num text-slate-900">{fmtNum(inspected.entropy_sigmoid_mean, 2)}</strong>
+              </span>
+              <InfoTip
+                label="What is Spread?"
+                text="How evenly tokens spread across all 128 experts at this visit. Lower means routing focuses on fewer, more specialized experts."
+              />
             </span>
-            <span>
-              Active <strong className="num text-slate-900">{fmtNum(inspected.marginal_effective_experts, 1)}</strong>/128
+            <span className="inline-flex items-center gap-1">
+              <span>
+                Active <strong className="num text-slate-900">{fmtNum(inspected.marginal_effective_experts, 1)}</strong>/128
+              </span>
+              <InfoTip
+                label="What is Active?"
+                text="Effective number of experts sharing token traffic at this visit out of 128. Low numbers mean a few hub experts handle most tokens."
+              />
             </span>
-            <span className="hidden text-slate-600 md:inline">
-              Top expert:{' '}
-              <strong className="num text-slate-900">E{inspected.top_expert.expert}</strong> (
-              <span className="num">{fmtPct(inspected.top_expert.rate, 1)}</span>, {inspected.top_expert.summary})
+            <span className="hidden items-center gap-1 text-slate-600 md:inline-flex">
+              <span>
+                Top expert:{' '}
+                <strong className="num text-slate-900">E{inspected.top_expert.expert}</strong> (
+                <span className="num">{fmtPct(inspected.top_expert.rate, 1)}</span>, {inspected.top_expert.summary})
+              </span>
+              <InfoTip
+                label="What is Top expert?"
+                align="right"
+                text="The single most frequently chosen expert at this visit, with the share of tokens routed through it and its main topic."
+              />
             </span>
           </div>
         </div>
