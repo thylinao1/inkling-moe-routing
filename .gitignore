@@ -18,3 +18,13 @@ data/s3_cache/
 
 data/raw/part1/*.npz
 data/raw/part2/*.npz
+
+# Generated frontend builds, caches, QA screenshots, and large S3/bundle outputs (reproducible via scripts/)
+**/node_modules
+**/dist/
+**/.qa-shots/
+**/.verify/
+.vite/
+webapp-focused/public/data/
+data/raw/s3_atlas/all48_top_neurons.json
+data/neuronpedia_moe_bundle/

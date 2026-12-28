@@ -22,13 +22,14 @@ import gzip
 import io
 import json
 import math
+import re
 import time
 import urllib.parse
-import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
+import urllib3
 
 from inkling_moe.constants import (
     INTERMEDIATE_SIZE,
@@ -43,18 +44,27 @@ from inkling_moe.constants import (
 from inkling_moe.metrics import exact_mean_pairwise_cosine
 
 S3_NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+_IDX_BYTES_RE = re.compile(rb'"index"\s*:\s*"?(\d+)"?')
+_HTTP = urllib3.PoolManager(
+    num_pools=4,
+    maxsize=64,
+    headers={"User-Agent": "inkling-moe-routing/0.2"},
+    timeout=urllib3.Timeout(connect=10.0, read=45.0),
+    retries=False,
+)
 
 
 def _fetch_bytes(url: str, retries: int = 4) -> bytes:
     last_err: Exception | None = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "inkling-moe-routing/0.1"})
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                return resp.read()
+            resp = _HTTP.request("GET", url)
+            if resp.status == 200:
+                return resp.data
+            last_err = RuntimeError(f"HTTP {resp.status}")
         except Exception as exc:  # noqa: BLE001
             last_err = exc
-            time.sleep(0.5 * (2**attempt))
+        time.sleep(0.5 * (2**attempt))
     raise RuntimeError(f"Failed fetching {url}: {last_err}")
 
 
@@ -285,15 +295,15 @@ def stream_anchor_semantics(
         n_emb = int(e_valid.sum())
         if n_emb >= 2:
             vecs = pos_emb[lo:hi][e_valid]
-            coh = exact_mean_pairwise_cosine(vecs)
+            coh: float | None = exact_mean_pairwise_cosine(vecs)
             cvec = np.mean(vecs.astype(np.float64), axis=0)
             cnorm = float(np.linalg.norm(cvec))
             if cnorm > 1e-12:
                 centroids[e] = (cvec / cnorm).astype(np.float32)
+            z_coh: float | None = float((coh - null_mean) / null_std) if null_std > 1e-12 else 0.0
         else:
-            coh = 0.0
-
-        z_coh = float((coh - null_mean) / null_std) if null_std > 1e-12 else 0.0
+            coh = None
+            z_coh = None
         experts_out.append(
             {
                 "expert": e,
@@ -302,14 +312,15 @@ def stream_anchor_semantics(
                 "n_pos_scored": int(valid_p.size),
                 "n_neg_scored": int(valid_n.size),
                 "n_embeddings": n_emb,
-                "intra_coherence": float(coh),
+                "intra_coherence": coh,
                 "coherence_z_vs_null": z_coh,
                 "top_pos": top_pos,
                 "top_neg": top_neg,
             }
         )
 
-    coh_vals = np.array([x["intra_coherence"] for x in experts_out], dtype=np.float64)
+    scored_experts = [x for x in experts_out if x["intra_coherence"] is not None]
+    coh_vals = np.array([x["intra_coherence"] for x in scored_experts], dtype=np.float64)
     summary = {
         "visit": visit,
         "meta": visit_metadata(visit),
@@ -317,15 +328,157 @@ def stream_anchor_semantics(
         "n_pos_embeddings": int(pos_has_emb.sum()),
         "n_pos_id_matched": int(pos_matched_id.sum()),
         "n_neg_id_matched": int(neg_matched_id.sum()),
+        "n_scored_experts": len(scored_experts),
         "null_coherence_mean": null_mean,
         "null_coherence_std": null_std,
         "null_draws": len(null_coherences),
-        "mean_expert_coherence": float(np.mean(coh_vals)),
-        "median_expert_coherence": float(np.median(coh_vals)),
-        "frac_experts_above_null_2sd": float(np.mean([x["coherence_z_vs_null"] > 2.0 for x in experts_out])),
+        "mean_expert_coherence": float(np.mean(coh_vals)) if coh_vals.size > 0 else None,
+        "median_expert_coherence": float(np.median(coh_vals)) if coh_vals.size > 0 else None,
+        "frac_experts_above_null_2sd": (
+            float(np.mean([x["coherence_z_vs_null"] > 2.0 for x in scored_experts])) if scored_experts else None
+        ),
         "experts": experts_out,
     }
     return summary, centroids
+
+
+def _read_expl_descriptions_filtered(
+    key: str,
+    pos_targets: set[int],
+    neg_targets: set[int],
+) -> tuple[str, list[tuple[int, str, str]]]:
+    """Stream one explanations .jsonl.gz in memory, decoding JSON ONLY for target neuron indices."""
+    pole = "neg" if "/neg-" in key else "pos"
+    targets = neg_targets if pole == "neg" else pos_targets
+    if not targets:
+        return pole, []
+    raw = _fetch_bytes(f"{NEURONPEDIA_S3_BASE}/{key}")
+    out: list[tuple[int, str, str]] = []
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
+        for line in gz:
+            if not line.strip():
+                continue
+            m = _IDX_BYTES_RE.search(line[:300])
+            if not m:
+                continue
+            idx = int(m.group(1))
+            if idx not in targets:
+                continue
+            row = json.loads(line)
+            out.append((idx, str(row.get("id", "")), str(row.get("description", ""))))
+    return pole, out
+
+
+def stream_top_neurons_for_visit(
+    visit: int,
+    top_pos_k: int = 10,
+    top_neg_k: int = 3,
+    workers: int = 24,
+) -> dict:
+    """Stream top-k positive and negative neuron descriptions + scores for all 128 experts at one visit."""
+    score_res = stream_scores_for_visit(visit, workers=workers)
+    pos_scores: np.ndarray = score_res["_pos_scores"]
+    neg_scores: np.ndarray = score_res["_neg_scores"]
+    pos_exp_ids: dict[int, tuple[str, float]] = score_res["_pos_exp_ids"]
+    neg_exp_ids: dict[int, tuple[str, float]] = score_res["_neg_exp_ids"]
+
+    pos_targets: set[int] = set()
+    neg_targets: set[int] = set()
+    per_expert_pos_idx: list[list[int]] = []
+    per_expert_neg_idx: list[list[int]] = []
+
+    for e in range(N_EXPERTS):
+        lo = e * INTERMEDIATE_SIZE
+        hi = lo + INTERMEDIATE_SIZE
+        ps = pos_scores[lo:hi]
+        ns = neg_scores[lo:hi]
+
+        vp = np.flatnonzero(np.isfinite(ps))
+        if vp.size > 0:
+            order_p = vp[np.argsort(-ps[vp], kind="mergesort")[:top_pos_k]]
+            p_flats = [lo + int(u) for u in order_p]
+        else:
+            p_flats = []
+        per_expert_pos_idx.append(p_flats)
+        pos_targets.update(p_flats)
+
+        vn = np.flatnonzero(np.isfinite(ns))
+        if vn.size > 0:
+            order_n = vn[np.argsort(-ns[vn], kind="mergesort")[:top_neg_k]]
+            n_flats = [lo + int(u) for u in order_n]
+        else:
+            n_flats = []
+        per_expert_neg_idx.append(n_flats)
+        neg_targets.update(n_flats)
+
+    expl_keys = [k for k in list_s3_keys(f"v1/inkling-2-mini/neurons/{visit}/explanations/") if k.endswith(".jsonl.gz")]
+    pos_desc: dict[int, str] = {}
+    neg_desc: dict[int, str] = {}
+    pos_matched: set[int] = set()
+    neg_matched: set[int] = set()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = [ex.submit(_read_expl_descriptions_filtered, k, pos_targets, neg_targets) for k in expl_keys]
+        for fut in concurrent.futures.as_completed(futs):
+            pole, rows = fut.result()
+            if pole == "pos":
+                for idx, eid, desc in rows:
+                    target = pos_exp_ids.get(idx)
+                    is_exact = target is not None and target[0] == eid
+                    if is_exact or idx not in pos_matched:
+                        pos_desc[idx] = desc
+                        if is_exact:
+                            pos_matched.add(idx)
+            else:
+                for idx, eid, desc in rows:
+                    target = neg_exp_ids.get(idx)
+                    is_exact = target is not None and target[0] == eid
+                    if is_exact or idx not in neg_matched:
+                        neg_desc[idx] = desc
+                        if is_exact:
+                            neg_matched.add(idx)
+
+    experts_out: list[dict] = []
+    for e in range(N_EXPERTS):
+        lo = e * INTERMEDIATE_SIZE
+        top_pos = [
+            {
+                "unit": int(flat - lo),
+                "flat_index": int(flat),
+                "jev_score": round(float(pos_scores[flat]), 4),
+                "description": pos_desc.get(flat, ""),
+                "url": neuronpedia_url(visit, flat),
+            }
+            for flat in per_expert_pos_idx[e]
+        ]
+        top_neg = [
+            {
+                "unit": int(flat - lo),
+                "flat_index": int(flat),
+                "jev_score": round(float(neg_scores[flat]), 4),
+                "description": neg_desc.get(flat, ""),
+                "url": neuronpedia_url(visit, flat),
+            }
+            for flat in per_expert_neg_idx[e]
+        ]
+        experts_out.append(
+            {
+                "expert": e,
+                "n_pos_scored": int(score_res["expert_pos_n"][e]),
+                "n_neg_scored": int(score_res["expert_neg_n"][e]),
+                "top_pos": top_pos,
+                "top_neg": top_neg,
+            }
+        )
+
+    return {
+        "visit": visit,
+        "n_pos_targets": len(pos_targets),
+        "n_pos_id_matched": len(pos_matched),
+        "n_neg_targets": len(neg_targets),
+        "n_neg_id_matched": len(neg_matched),
+        "experts": experts_out,
+    }
 
 
 def main() -> None:
@@ -334,11 +487,38 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--visits", type=str, default="all", help="'all' or comma-separated visits")
     parser.add_argument("--skip-semantics", action="store_true")
+    parser.add_argument("--all48-top-neurons", action="store_true", help="Stream top-10 pos & top-3 neg descriptions for all requested visits into all48_top_neurons.json")
+    parser.add_argument("--top-pos-k", type=int, default=10)
+    parser.add_argument("--top-neg-k", type=int, default=3)
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     visits = list(range(NUM_VISITS)) if args.visits == "all" else [int(x) for x in args.visits.split(",")]
     anchor_set = set(S3_ANCHOR_VISITS)
+
+    if args.all48_top_neurons:
+        out_path = args.out_dir / "all48_top_neurons.json"
+        all_top: dict[str, dict] = json.loads(out_path.read_text()) if out_path.exists() else {}
+        t0 = time.time()
+        for v in visits:
+            vkey = str(v)
+            if vkey in all_top and len(all_top[vkey].get("experts", [])) == N_EXPERTS:
+                print(f"[S3 top10] visit {v:2d}: cached, skipping", flush=True)
+                continue
+            tv = time.time()
+            res = stream_top_neurons_for_visit(v, top_pos_k=args.top_pos_k, top_neg_k=args.top_neg_k, workers=args.workers)
+            all_top[vkey] = res
+            tmp = out_path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(all_top, separators=(",", ":"), ensure_ascii=False))
+            tmp.replace(out_path)
+            print(
+                f"[S3 top10] visit {v:2d}: pos_matched={res['n_pos_id_matched']}/{res['n_pos_targets']} "
+                f"neg_matched={res['n_neg_id_matched']}/{res['n_neg_targets']} "
+                f"({time.time() - tv:.1f}s, size={out_path.stat().st_size / 1e6:.2f} MB)",
+                flush=True,
+            )
+        print(f"[S3 top10] Complete in {time.time() - t0:.1f}s", flush=True)
+        return
 
     scores_path = args.out_dir / "jev_scores_all48.json"
     sem_path = args.out_dir / "anchor_expert_semantics.json"

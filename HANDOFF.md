@@ -1,46 +1,40 @@
-# Handoff: Inkling 2 Mini MoE Routing (Ready for Downstream Web UI)
+# Handoff: Inkling 2 Mini — Zero-GPU-Infra Neuronpedia MoE PR Package
 
-- **Repo:** `/Users/maksimsilchenko/Developer/inkling-moe-routing` (`project=inkling_moe`)
-- **Status:** Parts 0, 1, 2 (including eye-audited 6-condition causal masking), and Part 3 verified & complete. **No web UI has been built yet** (handed off cleanly to Claude for Neuronpedia-style UI design).
-- **Primary Report:** [FINDINGS.md](file:///Users/maksimsilchenko/Developer/inkling-moe-routing/FINDINGS.md)
-- **Bundle Schema:** [SCHEMA.md](file:///Users/maksimsilchenko/Developer/inkling-moe-routing/data/webapp_bundle/SCHEMA.md)
+- **Updated:** `2026-12-28 11:07 +08`
+- **Repo / Branch:** `/Users/maksimsilchenko/Developer/inkling-moe-routing` (`main`, leaving `webapp/` on `:4183` untouched)
+- **Primary Reports:** [HANDOFF-AUDIT.md](file:///Users/maksimsilchenko/Developer/inkling-moe-routing/HANDOFF-AUDIT.md) · [FINDINGS.md](file:///Users/maksimsilchenko/Developer/inkling-moe-routing/FINDINGS.md) · [INTEGRATION.md](file:///Users/maksimsilchenko/Developer/inkling-moe-routing/webapp-focused/INTEGRATION.md)
+- **Live Local Previews:**
+  - `http://localhost:4184/` — Upgraded Zero-GPU-Infra Neuronpedia PR showcase (`webapp-focused/dist/`, verified via Playwright at `1440x900` and `1280x800`).
+  - `http://localhost:4183/` — Full 4-view research dashboard (`webapp/`, untouched).
 
-## Verified Deliverables (`4.58 MB` Bundle, 0 Errors, 0 Warnings)
+## Verified Deliverables (`MEASURED`, Zero New GPU Infra)
 
-- **Webapp JSON Bundles (`data/webapp_bundle/`):**
-  - `loop_overview_48visits.json` (`148.0 KB`): 48-visit curves, 12-core-layer loop dynamics, `mlp_message` attribution, pass specialization (`log10_p_value`), `gate.bias` analysis, 6-layer block-boundary vs. S3 `jev_score`.
-  - `showcase_token_traces.json` (`2,490.0 KB`): 12 corpus traces (2/domain) + 6 polysemy traces (3 pairs) + 8 refusal/benign traces (3 verified refused/complied pairs + 1 contrast), `<= 48` tokens, strict `batch_size=1`.
-  - `expert_atlas.json` (`1,605.3 KB`): 16 S3 anchor visits (`0,5,6,11,12,17,18,23,24,29,30,35,36,41,42,47`) x 128 experts with routing rates, domain NPMI, pass share, coherence z-scores, top S3 labels, and live `neuronpedia.org/inkling-2-mini/{visit}/{flat_index}` URLs.
-  - `refusal_diffs.json` (`397.5 KB`): `n=58` verified pairs + `n=25` benign topic-shift controls, Locus A/B/C stats, 5-fold topic-grouped CV probes (`mlp_in`, `mlp_message`, `router_logits`), and eye-audited 6-condition causal masking (`288` generations + exact Fisher tests).
-  - `parity_and_controls.json` (`45.5 KB`): Part 0 exact router closure (`sigmoid(rl)+bias = 1.000`), 20-prompt H100-vs-L4 NVFP4 parity (`rl_cos = 0.999864`), 25 polysemy pairs, and 48-visit random-token nulls.
-- **300-DPI Light-Mode Diagnostic Figures (`figures/`):**
-  - `loop_routing_dynamics.png`
-  - `pass_specialization_and_handoffs.png`
-  - `block_boundary_vs_jev_score.png`
-  - `expert_coactivation_and_domains.png`
-  - `refusal_routing_vs_mlpin.png`
-- **Automated Audits Passed:**
-  - `.venv/bin/ruff check src tests scripts/` (0 errors)
-  - `PYTHONPATH=src .venv/bin/pytest -v` (11/11 passed)
-  - `PYTHONPATH=src .venv/bin/python scripts/verify_raw_parity.py` (exact float64 recomputation + slot conservation + causal invariants passed)
-  - `python3 ~/Developer/_research-hub/verify_eval_invariants.py --json-dir data/webapp_bundle` (0 errors, 0 warnings)
+1. **Part 1 Audit & Fixes (`HANDOFF-AUDIT.md`):**
+   - Fixed 5 dormant-expert placeholder coherence leaks (`-92.26 / -89.22 SD` -> `null`) in `scripts/stream_s3_atlas.py` & `data/raw/s3_atlas/anchor_expert_semantics.json`.
+   - Fixed inactive-expert fake `"prose"` domain tags (`41/6,144` -> `null`), position-0 prompt-prefix token confounder (`6` slots), `synthetic_nhop_lookup` boilerplate confounder (`26` slots), and universal-hub dominance in co-firing/handoffs (`P(j|i) * log2(lift)` with `count >= 25, cond >= 0.05, lift >= 1.2`).
+   - Aligned 48-visit diagram scores to upstream `hijohnnylin/neuronpedia` `INKLING_LAYER_SCORES` (pooled pos+neg `jev_score`, `max abs diff = 0.00050`, core `Spearman rho = -0.6903`).
+   - Fixed `webapp-focused` stale filter bug, single-neuron subtitle mislabeling (`V35 E2` -> `"Code syntax and function definition tokens"`), per-expert rescaled topic bars, bag-of-words diff (upgraded to LCS), and hardcoded `localhost:4183` link.
+2. **All-48-Visit Static MoE Bundle (`data/neuronpedia_moe_bundle/`):**
+   - Streamed all 48 visits' top-10 pos & top-3 neg Neuronpedia labels in memory (`data/raw/s3_atlas/all48_top_neurons.json`, `12.85 MB`, 100% explanation-ID match).
+   - Generated & eye-audited all `6,144` 1-line plain-English summaries via free SoCLaaS `deepseek-v4.1-flash` (`data/raw/s3_atlas/expert_summaries_all48.jsonl`; `6` S3-dormant experts deterministically labeled).
+   - Built chunked bundle (`scripts/build_neuronpedia_moe_bundle.py`): `moe_index_48v.json` (`514 KB` gzip / `1.89 MB` raw) + `visits/v00..v47.json` (`~80 KB` gzip / `~404 KB` raw each).
+   - Kept legacy `data/webapp_bundle/` (`4.58 MB`) untouched and verified (`scripts/verify_raw_parity.py`).
+3. **Drop-In Neuronpedia PR Modules (`webapp-focused/src/neuronpedia/`):**
+   - `LoopedDiagramWithRouting.tsx`: upstream 48-layer looped geometry + Bezier arrows + 3-mode color toggle (`Explanation Score`, `Routing Spread`, `Active Experts`) + click-to-inspect all 48 visits.
+   - `MoeExpertExplorer.tsx`: HeadVis-style `Find Expert By Metric` (6 metrics + Top-N), global cross-visit search across all `6,144` expert-visits, and all-48-visit master-detail explorer.
+   - `MoeExpertCard.tsx` + `FeatureDashboardPreview.tsx`: standalone card targeting `feature-dashboard.tsx:402` (`{/* === MIXTURE OF EXPERTS */}`) with interactive Neuronpedia dashboard preview modal.
+   - `INTEGRATION.md`: exact drop-in wiring for `hijohnnylin/neuronpedia` with zero GPU or DB changes.
 
-## Headline Verified Numbers for UI Copy & Callouts
+## Automated Verification Gates (`MEASURED` — All Passed)
 
-- **Exact router law:** `sigmoid(router_logits) + gate.bias` (`1.000` match); `mlp_in @ W_gate.T == router_logits` (`err <= 3.07e-6`).
-- **Loop divergence (`n=600`, `77,069` tokens):** `J(P1,P2) = 0.4824` -> `J(P2,P3) = 0.4369` (`p = 5.36e-93`); `L06` `W_gate @ mlp_message` predicts `P1->P2` (`cos = +0.725, R^2 = 0.573`); polysemy disambiguates on Pass 3 (`0.297 -> 0.285 -> 0.209`, `p = 8.34e-7`).
-- **Emergent `L17` hubs (`n_shared_experts = 0`):** Pass 1 (`effE = 19.6`, `E124 = 99.97%`, `E111 = 99.57%`) -> Pass 2 (`effE = 27.7`, `E003 = 99.97%`, `E063 = 92.48%`) -> Pass 3 (`effE = 93.2`, hubs dissolve, `102/115` pass-locked experts unlock; `E001/E024/E125` S3-dormant on P1).
-- **Johnny's `jev_score` sawtooth:** `H_sigmoid` vs. 7M-neuron S3 `jev_score` `rho = -0.681 (p = 4.83e-6)` in core (`-0.568` all-48); `64.8%-99.2%` experts exceed coherence null by `> 2 SD`.
-- **Refusal diffs & causal masking:** Locus A `mlp_in` `0.996` / `mlp_message` `0.994` / `router_logits` `0.993`; `#1` expert `L11 E053` across 3 passes (`dz = +1.59/+1.60/+1.98`, S3 `"coercion and force"` / `"asking for help"`). Masking top-16 active experts gives `0/24` compliance flips, `later-pass Jaccard = 0.781` (vs. `0.961` random), and drops `"I can't help..."` from `45/71 (63.4%)` random to `0/23 (0.0%)` (`p = 1.26e-8`).
+- `.venv/bin/ruff check src tests scripts/` — `0` errors.
+- `PYTHONPATH=src .venv/bin/pytest -q` — `14/14` passed.
+- `PYTHONPATH=src .venv/bin/python scripts/verify_raw_parity.py` — legacy `4.58 MB` bundle exact parity passed.
+- `PYTHONPATH=src .venv/bin/python scripts/verify_neuronpedia_moe_bundle.py --plant-fault-check` — `6,144` summaries, `42,966` Neuronpedia URLs, `460,716` finite floats, `max upstream diff = 0.00050`, `4/4` injected faults caught.
+- `python3 ~/Developer/_research-hub/verify_eval_invariants.py --json-dir data/neuronpedia_moe_bundle` — `0` errors, `0` warnings.
+- `webapp-focused`: `npm run typecheck`, `npm run lint:copy` (`16` files clean), `npm test` (`5/5` Vitest), `npm run build` (`90.6 KB` gzip JS), and `npm run verify` (Playwright `1440x900` & `1280x800`: `0px` overflow, `0` console/page/network errors, screenshots eye-verified).
 
-## Single Queued Background Task (Optional Auto-Merge)
+## Remaining Optional Items (`QUEUED` / Operator-Gated)
 
-- `inkling_p0_bf16_parity` (20-prompt NVFP4 vs. eager bf16 parity, `>= 60 GB` VRAM) remains queued on NUS SoC (`p280`, `a100-80`/`h100-96`/`h200-141`) and Colab (`p05`, `G4:std`/`H100:std`).
-- Once `/mnt/scratch/e/e1506804/inkling_moe/out/part0/DONE_PART0_EAGER_BF16.ok` appears, merge in 3 commands:
-  1. `rsync -az soc:/mnt/scratch/e/e1506804/inkling_moe/out/part0/ data/raw/part0/`
-  2. `PYTHONPATH=src .venv/bin/python scripts/analyze_part0_parity.py --vllm-npz data/raw/part0/part0_parity_vllm.npz --eager-npz data/raw/part0/part0_parity_eager_bf16.npz --out-json data/raw/part0/part0_parity_report.json`
-  3. `PYTHONPATH=src .venv/bin/python -W ignore scripts/analyze_and_export.py --stage full && PYTHONPATH=src .venv/bin/python scripts/verify_raw_parity.py`
-
-## Suggested Next Step (Claude Frontend Session)
-
-- Build a clean Neuronpedia-style interactive explorer reading directly from `data/webapp_bundle/*.json` (`SCHEMA.md`) with 4 views: (1) 48-Visit Loop & Block Sawtooth Overview (`jev_score` toggle), (2) Token Routing Inspector (12 corpus + 3 polysemy + 4 refusal pairs with Pass 1/2/3 diff), (3) 16-Anchor Expert Atlas with live `neuronpedia.org` deep links (`flat_index = expert * 1152 + unit`), and (4) Refusal Diff & Causal Masking Explorer (`L11 E053` spotlight + template-shift comparison).
+- **`inkling_p0_bf16_parity` (`QUEUED`):** `/mnt/scratch/e/e1506804/inkling_moe/out/part0/DONE_PART0_EAGER_BF16.ok` has not landed on `soc` yet; merge via `scripts/analyze_part0_parity.py` + `scripts/analyze_and_export.py` once it finishes.
+- **External PR / Outreach (Operator-Gated):** No remote push, email send, or GitHub PR opened; ready for Maksim's review before opening against `hijohnnylin/neuronpedia`.

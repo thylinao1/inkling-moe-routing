@@ -10778,7 +10778,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "5": {
     "visit": 5,
@@ -21559,7 +21560,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "6": {
     "visit": 6,
@@ -32340,7 +32342,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "11": {
     "visit": 11,
@@ -43121,7 +43124,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "12": {
     "visit": 12,
@@ -53902,7 +53906,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "17": {
     "visit": 17,
@@ -53927,9 +53932,9 @@
     "null_coherence_mean": 0.24739625008998792,
     "null_coherence_std": 0.0026813892001101083,
     "null_draws": 200,
-    "mean_expert_coherence": 0.29974059026372746,
-    "median_expert_coherence": 0.29165194290310265,
-    "frac_experts_above_null_2sd": 0.78125,
+    "mean_expert_coherence": 0.3069343644300569,
+    "median_expert_coherence": 0.293417252481385,
+    "frac_experts_above_null_2sd": 0.8,
     "experts": [
       {
         "expert": 0,
@@ -54022,8 +54027,8 @@
         "n_pos_scored": 0,
         "n_neg_scored": 0,
         "n_embeddings": 0,
-        "intra_coherence": 0.0,
-        "coherence_z_vs_null": -92.26420770242115,
+        "intra_coherence": null,
+        "coherence_z_vs_null": null,
         "top_pos": [],
         "top_neg": []
       },
@@ -55882,8 +55887,8 @@
         "n_pos_scored": 0,
         "n_neg_scored": 0,
         "n_embeddings": 0,
-        "intra_coherence": 0.0,
-        "coherence_z_vs_null": -92.26420770242115,
+        "intra_coherence": null,
+        "coherence_z_vs_null": null,
         "top_pos": [],
         "top_neg": []
       },
@@ -64294,8 +64299,8 @@
         "n_pos_scored": 0,
         "n_neg_scored": 0,
         "n_embeddings": 0,
-        "intra_coherence": 0.0,
-        "coherence_z_vs_null": -92.26420770242115,
+        "intra_coherence": null,
+        "coherence_z_vs_null": null,
         "top_pos": [],
         "top_neg": []
       },
@@ -64467,7 +64472,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 125
   },
   "18": {
     "visit": 18,
@@ -75248,7 +75254,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "23": {
     "visit": 23,
@@ -86029,7 +86036,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "24": {
     "visit": 24,
@@ -96810,7 +96818,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "29": {
     "visit": 29,
@@ -96835,9 +96844,9 @@
     "null_coherence_mean": 0.24754184881747626,
     "null_coherence_std": 0.0027744309798100417,
     "null_draws": 200,
-    "mean_expert_coherence": 0.300023468209072,
-    "median_expert_coherence": 0.28988203088273623,
-    "frac_experts_above_null_2sd": 0.8046875,
+    "mean_expert_coherence": 0.3047857454822319,
+    "median_expert_coherence": 0.29012593388727403,
+    "frac_experts_above_null_2sd": 0.8174603174603174,
     "experts": [
       {
         "expert": 0,
@@ -98862,8 +98871,8 @@
         "n_pos_scored": 0,
         "n_neg_scored": 0,
         "n_embeddings": 0,
-        "intra_coherence": 0.0,
-        "coherence_z_vs_null": -89.22256513817649,
+        "intra_coherence": null,
+        "coherence_z_vs_null": null,
         "top_pos": [],
         "top_neg": []
       },
@@ -107274,8 +107283,8 @@
         "n_pos_scored": 0,
         "n_neg_scored": 0,
         "n_embeddings": 0,
-        "intra_coherence": 0.0,
-        "coherence_z_vs_null": -89.22256513817649,
+        "intra_coherence": null,
+        "coherence_z_vs_null": null,
         "top_pos": [],
         "top_neg": []
       },
@@ -107447,7 +107456,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 126
   },
   "30": {
     "visit": 30,
@@ -118228,7 +118238,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "35": {
     "visit": 35,
@@ -129009,7 +129020,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "36": {
     "visit": 36,
@@ -139790,7 +139802,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "41": {
     "visit": 41,
@@ -150571,7 +150584,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "42": {
     "visit": 42,
@@ -161352,7 +161366,8 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   },
   "47": {
     "visit": 47,
@@ -172133,6 +172148,7 @@
           }
         ]
       }
-    ]
+    ],
+    "n_scored_experts": 128
   }
 }
