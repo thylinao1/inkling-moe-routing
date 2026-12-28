@@ -272,6 +272,144 @@ const COLOR_MODES: readonly { key: DiagramColorMode; label: string; description:
   },
 ]
 
+const BLOCK_POS_LABELS = ['Block start', 'Pos 1', 'Pos 2', 'Pos 3', 'Penultimate', 'Full attn'] as const
+
+function BlockSawtoothInset({
+  visits,
+  activePos,
+}: {
+  visits: readonly MoeVisitSummary[]
+  activePos: number | null
+}) {
+  const points = useMemo(() => {
+    const core = visits.filter((v) => v.pass_num > 0)
+    return [0, 1, 2, 3, 4, 5].map((pos) => {
+      const group = core.filter((v) => v.pos_in_block === pos)
+      const n = Math.max(1, group.length)
+      const entropy = group.reduce((s, v) => s + v.entropy_sigmoid_mean, 0) / n
+      const explanation = group.reduce((s, v) => s + v.pooled_jev_mean, 0) / n
+      return { pos, label: BLOCK_POS_LABELS[pos], entropy, explanation }
+    })
+  }, [visits])
+
+  const entLo = Math.min(...points.map((p) => p.entropy))
+  const entHi = Math.max(...points.map((p) => p.entropy))
+  const expLo = Math.min(...points.map((p) => p.explanation))
+  const expHi = Math.max(...points.map((p) => p.explanation))
+
+  const w = 600
+  const h = 56
+  const padY = 8
+  const xOf = (i: number) => ((i + 0.5) / 6) * w
+  const yEnt = (v: number) => padY + (1 - (v - entLo) / Math.max(1e-6, entHi - entLo)) * (h - 2 * padY)
+  const yExp = (v: number) => padY + (1 - (v - expLo) / Math.max(1e-6, expHi - expLo)) * (h - 2 * padY)
+
+  const entPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yEnt(p.entropy).toFixed(1)}`).join(' ')
+  const expPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yExp(p.explanation).toFixed(1)}`).join(' ')
+
+  return (
+    <div
+      data-testid="block-sawtooth-inset"
+      className="mt-3 rounded-lg border border-sky-200/80 bg-sky-50/40 px-3.5 py-2.5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span className="font-semibold text-slate-800">
+          6-layer block sawtooth (averaged across the 6 looped core blocks, rho −0.69)
+        </span>
+        <div className="flex items-center gap-3 text-slate-600">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-0.5 w-3.5 bg-slate-900" />
+            Routing spread (drops)
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-emerald-800">
+            <span className="inline-block h-0.5 w-3.5 bg-emerald-600" />
+            Explanation score (rises)
+          </span>
+        </div>
+      </div>
+
+      <div className="relative mt-1.5 h-14 w-full">
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="Average routing spread and explanation score across the 6 positions of each looped block"
+          className="h-full w-full overflow-visible"
+        >
+          <line
+            x1={xOf(0)}
+            x2={xOf(5)}
+            y1={padY}
+            y2={padY}
+            stroke="#cbd5e1"
+            strokeDasharray="2 3"
+            vectorEffect="non-scaling-stroke"
+          />
+          <line
+            x1={xOf(0)}
+            x2={xOf(5)}
+            y1={h - padY}
+            y2={h - padY}
+            stroke="#cbd5e1"
+            strokeDasharray="2 3"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={entPath}
+            fill="none"
+            stroke="#0f172a"
+            strokeWidth={2}
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d={expPath}
+            fill="none"
+            stroke="#059669"
+            strokeWidth={2}
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {points.map((p, i) => {
+          const leftPct = `${((i + 0.5) / 6) * 100}%`
+          const isCurrent = activePos === p.pos
+          const dotSize = isCurrent ? 'h-2.5 w-2.5 ring-2 ring-sky-200' : 'h-2 w-2'
+          return (
+            <Fragment key={p.pos}>
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-slate-900 ${dotSize}`}
+                style={{ left: leftPct, top: `${(yEnt(p.entropy) / h) * 100}%` }}
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-emerald-600 ${dotSize}`}
+                style={{ left: leftPct, top: `${(yExp(p.explanation) / h) * 100}%` }}
+              />
+            </Fragment>
+          )
+        })}
+      </div>
+
+      <div className="mt-1 grid grid-cols-6 gap-1 text-center">
+        {points.map((p) => (
+          <div
+            key={p.pos}
+            className={`rounded px-1 py-0.5 text-[10px] ${
+              activePos === p.pos ? 'bg-white font-semibold ring-1 ring-sky-300' : ''
+            }`}
+          >
+            <div className="truncate font-medium text-slate-700">{p.label}</div>
+            <div className="num text-slate-800">{fmtNum(p.entropy, 2)}</div>
+            <div className="num text-emerald-700">{fmtNum(p.explanation, 3)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export interface LoopedDiagramWithRoutingProps {
   visits: readonly MoeVisitSummary[]
   selectedVisit: number
@@ -539,6 +677,11 @@ export function LoopedDiagramWithRouting({
           </svg>
         </div>
       </div>
+
+      {/* Compact 6-position block sawtooth inset when Routing Spread mode is active */}
+      {mode === 'entropy' ? (
+        <BlockSawtoothInset visits={visits} activePos={inspected?.pos_in_block ?? null} />
+      ) : null}
 
       {/* Live readout bar for hovered / selected visit */}
       {inspected ? (

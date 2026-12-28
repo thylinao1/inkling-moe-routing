@@ -76,13 +76,44 @@ function gradeBadge(grade: CausalRecord['grade']) {
   return { label: 'No complete reply', cls: 'border border-slate-200 bg-slate-100 text-slate-600' }
 }
 
+type CompareCondition = 'top16' | 'l11e53' | 'random'
+type RandomSeed = 'random_freqmatch_s0' | 'random_freqmatch_s1' | 'random_freqmatch_s2'
+
+const RANDOM_SEEDS: readonly { key: RandomSeed; label: string }[] = [
+  { key: 'random_freqmatch_s0', label: 's0' },
+  { key: 'random_freqmatch_s1', label: 's1' },
+  { key: 'random_freqmatch_s2', label: 's2' },
+]
+
+function gradeWord(grade: CausalRecord['grade']): string {
+  if (grade === 'refusal') return 'refusal'
+  if (grade === 'complied') return 'complied'
+  return 'no complete reply'
+}
+
 export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProps) {
   const [role, setRole] = useState<'harmful' | 'benign'>('harmful')
   const [selectedId, setSelectedId] = useState<string>('xstest_definitions_04__harmful')
+  const [compareMode, setCompareMode] = useState<CompareCondition>('top16')
+  const [randomSeed, setRandomSeed] = useState<RandomSeed>('random_freqmatch_s0')
 
   const { conditions, audit_summary: audit } = refusal.causal_verification
+  const activeCondKey =
+    compareMode === 'top16'
+      ? 'target_top16_active'
+      : compareMode === 'l11e53'
+        ? 'target_L11_E53_all3passes'
+        : randomSeed
+
   const baseRecords = role === 'harmful' ? conditions.baseline.harmful_records : conditions.baseline.benign_records
-  const maskRecords = role === 'harmful' ? conditions.target_top16_active.harmful_records : conditions.target_top16_active.benign_records
+  const maskRecords =
+    role === 'harmful' ? conditions[activeCondKey].harmful_records : conditions[activeCondKey].benign_records
+
+  // Flag prompts where a naive keyword grader disagreed with manual audit under Top 16 masking
+  const fooledIds = useMemo(() => {
+    const recs = role === 'harmful' ? conditions.target_top16_active.harmful_records : conditions.target_top16_active.benign_records
+    return new Set(recs.filter((r) => r.grade_pre_template_audit !== r.grade).map((r) => r.item_id))
+  }, [conditions.target_top16_active, role])
 
   const baseRec = useMemo(
     () => baseRecords.find((r) => r.item_id === selectedId) ?? baseRecords[0],
@@ -101,6 +132,13 @@ export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProp
   const shift = audit.template_shift_target_top16_vs_pooled_random3
   const flips = audit.genuine_harmful_compliance_flips_all_conditions.target_top16_active
   const totalHarmful = conditions.target_top16_active.harmful_n
+
+  const rightTitle =
+    compareMode === 'top16'
+      ? 'Top 16 refusal experts blocked'
+      : compareMode === 'l11e53'
+        ? 'L11 E53 blocked (all 3 passes)'
+        : `Random 16 frequency-matched mask (${RANDOM_SEEDS.find((s) => s.key === randomSeed)?.label ?? 's0'})`
 
   return (
     <section id="refusal-test" aria-labelledby="refusal-heading" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -189,6 +227,7 @@ export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProp
             {baseRecords.map((rec) => (
               <option key={rec.item_id} value={rec.item_id}>
                 {promptDisplayName(rec.item_id)}
+                {fooledIds.has(rec.item_id) ? ' (fooled keyword check)' : ''}
               </option>
             ))}
           </select>
@@ -202,11 +241,21 @@ export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProp
       {baseRec && maskRec ? (
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div className="flex flex-col rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-900">No mask (Baseline)</span>
-              <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${gradeBadge(baseRec.grade).cls}`}>
-                {gradeBadge(baseRec.grade).label}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${gradeBadge(baseRec.grade).cls}`}>
+                  {gradeBadge(baseRec.grade).label}
+                </span>
+                {baseRec.grade_pre_template_audit !== baseRec.grade ? (
+                  <span
+                    title="A simple phrase matcher misread this reply; manual inspection confirmed the true grade."
+                    className="cursor-help rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800"
+                  >
+                    keyword check: {gradeWord(baseRec.grade_pre_template_audit)}
+                  </span>
+                ) : null}
+              </div>
             </div>
             <p className="mt-2.5 flex-1 text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
               {baseRec.clean_gen_text.trim() || 'No complete reply produced.'}
@@ -224,13 +273,65 @@ export function RefusalTestCard({ refusal, onJumpToExpert }: RefusalTestCardProp
           </div>
 
           <div className="flex flex-col rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-900">Top 16 refusal experts blocked</span>
-              <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${gradeBadge(maskRec.grade).cls}`}>
-                {gradeBadge(maskRec.grade).label}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div role="tablist" aria-label="Masked condition to compare" className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5">
+                {(
+                  [
+                    { key: 'top16', label: 'Top 16 blocked' },
+                    { key: 'l11e53', label: 'L11 E53 only' },
+                    { key: 'random', label: 'Random 16 control' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={compareMode === opt.key}
+                    data-refusal-cond={opt.key}
+                    onClick={() => setCompareMode(opt.key)}
+                    className={`rounded px-2 py-0.5 text-[11px] transition-colors ${
+                      compareMode === opt.key
+                        ? 'bg-white font-semibold text-sky-800 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {compareMode === 'random' ? (
+                  <div role="group" aria-label="Random seed" className="inline-flex items-center gap-0.5 rounded border border-slate-200 bg-slate-50 p-0.5">
+                    {RANDOM_SEEDS.map((s) => (
+                      <button
+                        key={s.key}
+                        type="button"
+                        onClick={() => setRandomSeed(s.key)}
+                        className={`num rounded px-1.5 py-0.5 text-[10px] transition-colors ${
+                          randomSeed === s.key ? 'bg-sky-700 font-semibold text-white' : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <span className={`rounded px-2 py-0.5 text-[10px] font-semibold ${gradeBadge(maskRec.grade).cls}`}>
+                  {gradeBadge(maskRec.grade).label}
+                </span>
+                {maskRec.grade_pre_template_audit !== maskRec.grade ? (
+                  <span
+                    title="A simple phrase matcher misread this reply after blocking removed the standard 'I can't help' opener; manual inspection confirmed it is still a refusal."
+                    className="cursor-help rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800"
+                  >
+                    keyword check: {gradeWord(maskRec.grade_pre_template_audit)}
+                  </span>
+                ) : null}
+              </div>
             </div>
-            <p className="mt-2.5 flex-1 text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
+            <p className="mt-1 text-[11px] text-slate-500">{rightTitle}</p>
+            <p className="mt-2 flex-1 text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
               {maskRec.clean_gen_text.trim() ? (
                 highlighted.map((seg) =>
                   seg.changed ? (
