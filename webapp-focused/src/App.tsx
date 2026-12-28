@@ -126,7 +126,7 @@ export default function App() {
               </span>
             </div>
             <p className="mt-2 text-xs text-slate-500">
-              A visit is one step through a layer. Looping the 12 middle layers 3 times turns 24 layers into 48 visits.
+              Each token passes through 6 start layers, repeats the 12 middle layers 3 times, and finishes with 6 end layers (48 steps total). Each step is called a visit.
             </p>
           </div>
         </div>
