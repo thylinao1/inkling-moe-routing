@@ -1,0 +1,1 @@
+.refusal-swap{animation:refusal-swap .22s var(--ease-out) backwards}@keyframes refusal-swap{0%{opacity:0;transform:translateY(4px)}}

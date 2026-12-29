@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "name": "expert_atlas.json",
+      "bytes": 1643802,
+      "modified": "2026-12-29T02:10:49.241Z"
+    },
+    {
+      "name": "loop_overview_48visits.json",
+      "bytes": 151549,
+      "modified": "2026-12-29T02:10:49.168Z"
+    },
+    {
+      "name": "parity_and_controls.json",
+      "bytes": 82175,
+      "modified": "2026-12-29T02:10:49.249Z"
+    },
+    {
+      "name": "refusal_diffs.json",
+      "bytes": 407069,
+      "modified": "2026-12-29T02:10:49.246Z"
+    },
+    {
+      "name": "showcase_token_traces.json",
+      "bytes": 2549787,
+      "modified": "2026-12-29T02:10:49.220Z"
+    }
+  ],
+  "moe_bundle": {
+    "index_bytes": 1938635,
+    "visit_chunks": 48,
+    "total_bytes": 21816747
+  }
+}
