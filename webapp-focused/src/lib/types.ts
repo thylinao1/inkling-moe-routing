@@ -637,9 +637,11 @@ export interface ParityVisit extends VisitMeta {
   top8_jaccard_mean: number
   top8_overlap_mean: number
   top1_match_mean: number
+  top1_sel_match_mean?: number
   jsd_sig_mean: number
   entropy_diff_mean: number
   rl_max_abs_mean: number
+  ew_max_abs_mean?: number
 }
 
 export interface ParitySensitivity {
@@ -664,6 +666,7 @@ export interface ParityReport {
     mean_48v_top8_jaccard: number
     mean_48v_top8_overlap: number
     mean_48v_top1_match: number
+    mean_48v_top1_sel_match?: number
     mean_48v_jsd_sig: number
     mean_48v_abs_entropy_diff: number
   }
@@ -690,7 +693,7 @@ export interface ParityControls {
   schema_version: string
   model_id: string
   part0_smoke_and_closure: Part0Smoke
-  /** null while the eager bf16 run is still queued. */
+  /** Eager bf16 vs vLLM NVFP4 parity report (null only if bf16 extract has not run). */
   nvfp4_vs_eager_bf16_parity: Partial<ParityReport> | null
   nvfp4_h100_vs_l4_parity: ParityReport
   polysemy_controls: PolysemyControls

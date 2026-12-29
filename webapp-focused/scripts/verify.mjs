@@ -167,12 +167,16 @@ async function main() {
       await page.click('dialog[open] button[aria-label="Close preview"]')
       await page.waitForTimeout(150)
 
-      // 7. Test Notes & Checks native <dialog> & confirm zero hardcoded localhost:4183 link
+      // 7. Test Notes & Checks native <dialog> & confirm completed bf16 parity + zero hardcoded localhost:4183 link
       await page.click('button:has-text("Notes & Checks")')
       await page.waitForSelector('dialog[open]', { timeout: 4000 })
       const notesHtml = await page.locator('dialog[open]').innerHTML()
+      const notesText = await page.locator('dialog[open]').innerText()
       if (notesHtml.includes('localhost:4183')) {
         throw new Error(`${vp.name}: Notes drawer still contains hardcoded localhost:4183!`)
+      }
+      if (notesText.includes('Queued (not yet run)') || !notesText.includes('0.999854')) {
+        throw new Error(`${vp.name}: Notes drawer did not render completed bf16 parity metrics`)
       }
       await page.click('dialog[open] button[aria-label="Close notes"]')
       await page.waitForTimeout(120)

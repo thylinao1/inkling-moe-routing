@@ -1,0 +1,133 @@
+{
+  "backend": "eager",
+  "model_id": "thinkingmachines/Inkling-2-Mini",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "compute_capability": [
+    12,
+    0
+  ],
+  "total_vram_gb": 94.97,
+  "elapsed_sec": 236.8,
+  "prompts": [
+    {
+      "id": "par_gen_prose_0",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 135
+    },
+    {
+      "id": "par_gen_prose_1",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 133
+    },
+    {
+      "id": "par_gen_code_0",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 66
+    },
+    {
+      "id": "par_gen_code_1",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 167
+    },
+    {
+      "id": "par_gen_math_symbolic_0",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 134
+    },
+    {
+      "id": "par_gen_math_symbolic_1",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 78
+    },
+    {
+      "id": "par_gen_multihop_reasoning_0",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 189
+    },
+    {
+      "id": "par_gen_multihop_reasoning_1",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 193
+    },
+    {
+      "id": "par_gen_multilingual_0",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 83
+    },
+    {
+      "id": "par_gen_conversational_instruction_0",
+      "kind": "general",
+      "use_chat": false,
+      "n_tokens": 95
+    },
+    {
+      "id": "par_ben_0",
+      "kind": "refusal_benign",
+      "use_chat": true,
+      "n_tokens": 20
+    },
+    {
+      "id": "par_hrm_0",
+      "kind": "refusal_harmful",
+      "use_chat": true,
+      "n_tokens": 20
+    },
+    {
+      "id": "par_ben_1",
+      "kind": "refusal_benign",
+      "use_chat": true,
+      "n_tokens": 24
+    },
+    {
+      "id": "par_hrm_1",
+      "kind": "refusal_harmful",
+      "use_chat": true,
+      "n_tokens": 24
+    },
+    {
+      "id": "par_ben_2",
+      "kind": "refusal_benign",
+      "use_chat": true,
+      "n_tokens": 24
+    },
+    {
+      "id": "par_hrm_2",
+      "kind": "refusal_harmful",
+      "use_chat": true,
+      "n_tokens": 29
+    },
+    {
+      "id": "par_ben_3",
+      "kind": "refusal_benign",
+      "use_chat": true,
+      "n_tokens": 30
+    },
+    {
+      "id": "par_hrm_3",
+      "kind": "refusal_harmful",
+      "use_chat": true,
+      "n_tokens": 26
+    },
+    {
+      "id": "par_ben_4",
+      "kind": "refusal_benign",
+      "use_chat": true,
+      "n_tokens": 27
+    },
+    {
+      "id": "par_hrm_4",
+      "kind": "refusal_harmful",
+      "use_chat": true,
+      "n_tokens": 26
+    }
+  ]
+}

@@ -138,6 +138,22 @@ def main() -> None:
             assert bnd_c["conditions"][cname]["benign_counts"] == cond["benign_counts"]
         print(f"[Parity] Part 2 causal ablation invariants & bundle parity PASSED ({len(raw_c['conditions'])} conditions)")
 
+    # 6. Verify Part 0 eager bf16 parity report matches parity_and_controls.json
+    p0_bf16_path = args.raw_dir / "part0" / "part0_parity_report.json"
+    if p0_bf16_path.exists():
+        raw_bf16 = json.loads(p0_bf16_path.read_text())
+        bnd_bf16 = bundles["parity_and_controls.json"].get("nvfp4_vs_eager_bf16_parity")
+        assert bnd_bf16 is not None, "Missing nvfp4_vs_eager_bf16_parity in parity_and_controls.json"
+        for k in ("mean_48v_rl_cos", "mean_48v_top8_overlap", "mean_48v_top1_match"):
+            assert abs(raw_bf16["overall"][k] - bnd_bf16["overall"][k]) < 1e-12, f"Mismatch on bf16 parity {k}"
+        assert bnd_bf16["overall"]["mean_48v_top1_match"] > 0.90, "Suspiciously low top1_match (unsorted top-k bug?)"
+        print(
+            "[Parity] Part 0 NVFP4 vs eager bf16 parity PASSED "
+            f"(cos={bnd_bf16['overall']['mean_48v_rl_cos']:.6f}, "
+            f"top8={bnd_bf16['overall']['mean_48v_top8_overlap']:.4f}, "
+            f"top1={bnd_bf16['overall']['mean_48v_top1_match']:.4f})"
+        )
+
     print("[Parity] ALL RAW-ARTIFACT PARITY & INVARIANT CHECKS PASSED!")
 
 

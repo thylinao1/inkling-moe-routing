@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+from analyze_part0_parity import aligned_weight_max_abs, top1_by_weight
 from build_neuronpedia_moe_bundle import compute_partner_list, compute_token_triggers
 from summarize_experts_soclaas import clean_summary, validate_summary
 
@@ -65,3 +66,15 @@ def test_summary_cleaner_and_validator() -> None:
     assert "em_en_dash" in validate_summary("Code syntax — Python functions", is_dormant=False)
     assert "raw_jargon" in validate_summary("High NPMI code routing expert", is_dormant=False)
     assert validate_summary("Dormant on this visit (no scored neurons)", is_dormant=True) == []
+
+
+def test_part0_parity_helpers_are_permutation_invariant() -> None:
+    # Simulate vLLM (descending) vs PyTorch eager (arbitrary/unsorted) top-8 expert slots.
+    ei_a = np.array([[83, 88, 61, 31], [12, 5, 9, 2]], dtype=np.int64)
+    ew_a = np.array([[2.22, 2.26, 2.13, 0.64], [3.10, 1.50, 0.90, 0.50]], dtype=np.float64)
+    perm = np.array([3, 2, 0, 1])
+    ei_b = ei_a[:, perm]
+    ew_b = ew_a[:, perm]
+    assert np.array_equal(top1_by_weight(ei_a, ew_a), np.array([88, 12]))
+    assert np.array_equal(top1_by_weight(ei_b, ew_b), np.array([88, 12]))
+    assert aligned_weight_max_abs(ei_a, ew_a, ei_b, ew_b, n_experts=128) == 0.0

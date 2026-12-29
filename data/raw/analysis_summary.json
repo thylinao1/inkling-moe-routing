@@ -12,7 +12,16 @@
     "mean_exact_top8_logits_no_bias": 0.24022833498056434,
     "mean_mlp_message_to_delta_logits_cos": 0.026021015395871563
   },
-  "part0_parity_overall": null,
+  "part0_parity_overall": {
+    "mean_48v_rl_cos": 0.9998538688969546,
+    "min_visit_rl_cos": 0.9995540372873861,
+    "mean_48v_top8_jaccard": 0.9610704489077895,
+    "mean_48v_top8_overlap": 0.977543429736488,
+    "mean_48v_top1_match": 0.9720666810328416,
+    "mean_48v_top1_sel_match": 0.9742895620917915,
+    "mean_48v_jsd_sig": 0.00026294224268108704,
+    "mean_48v_abs_entropy_diff": 0.0004218758541695711
+  },
   "part1": {
     "meta": {
       "model_id": "thinkingmachines/Inkling-2-Mini",
@@ -2089,9 +2098,9 @@
         "s3_pos_jev_mean": 0.4089088948960546,
         "s3_neg_jev_mean": 0.41247560292046337,
         "s3_best_jev_mean": 0.5172731482790803,
-        "s3_intra_coherence": 0.29974059026372746,
+        "s3_intra_coherence": 0.3069343644300569,
         "s3_null_coherence": 0.24739625008998792,
-        "s3_frac_experts_coh_gt_2sd": 0.78125
+        "s3_frac_experts_coh_gt_2sd": 0.8
       },
       {
         "visit": 18,
@@ -2665,9 +2674,9 @@
         "s3_pos_jev_mean": 0.400590284282909,
         "s3_neg_jev_mean": 0.4021478679648407,
         "s3_best_jev_mean": 0.5065646365490304,
-        "s3_intra_coherence": 0.300023468209072,
+        "s3_intra_coherence": 0.3047857454822319,
         "s3_null_coherence": 0.24754184881747626,
-        "s3_frac_experts_coh_gt_2sd": 0.8046875
+        "s3_frac_experts_coh_gt_2sd": 0.8174603174603174
       },
       {
         "visit": 30,
@@ -18662,10 +18671,10 @@
     }
   },
   "bundle_sizes_bytes": {
-    "loop_overview_48visits.json": 151544,
+    "loop_overview_48visits.json": 151549,
     "showcase_token_traces.json": 2549787,
     "expert_atlas.json": 1643802,
     "refusal_diffs.json": 407069,
-    "parity_and_controls.json": 46625
+    "parity_and_controls.json": 82175
   }
 }
